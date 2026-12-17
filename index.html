@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Lumetra B2B-Shop – Prototyp</title>
+<meta name="claude:search" content="Klickbarer deutscher B2B-E-Commerce-Prototyp für Lumetra, einen Hersteller von Industriesteckern und Steckdosen. Man startet in einer simulierten Google-Suche, landet auf einer Produktseite für einen eingestellten Artikel mit minimalistischem Alternativenvergleich und Empfehlung, nutzt eine Suche mit KI-Helfer, die nie null Treffer zeigt, und legt Artikel in einen Warenkorb-Drawer. Weiße Kopfzeile mit Suche, Anmelden und Warenkorb, Produktseite mit Statusplakette, Tabs und Vergleichstabelle.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,100..1000&display=swap" rel="stylesheet">
+<style>
+:root{
+--font:"Google Sans Flex","Google Sans",sans-serif;
+--page:#FFFFFF;--subtle:#F3F3F3;
+/* Easee storefront */
+--e-ink:#000000;--e-mute:#575757;--e-line:#DADADA;--e-soft:#F3F3F3;--ok:#4F9D88;--ok-halo:#DBE8CD;
+/* Catalogue */
+--ink:#0F0F27;--c-mute:#6B6B70;--c-ctl:#F2F2F5;--c-bd:#BCBCC4;--c-div:#E3E3E7;--c-acc:#01B34D;
+/* Technical data */
+--t-ink:#000120;--t-val:#5B5B5B;--t-div:#CACACA;
+/* Orange status (derived from the storefront status pattern) */
+--wn:#A8530A;--wn-dot:#E8780A;--wn-halo:#FDE6CF;
+--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-6:24px;--sp-8:32px;--sp-12:48px;--sp-16:64px;
+--focus:0 0 0 3px rgba(15,15,39,.28)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased;font-synthesis:none;text-rendering:optimizeLegibility}
+body{margin:0;background:var(--page);color:var(--e-ink);font:400 18px/1.35 var(--font);font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3,h4,p,dl,dd,figure{margin:0}
+a{color:inherit}
+.vh{position:absolute;left:-9999px}
+:focus-visible{outline:none;box-shadow:var(--focus)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+#demo{background:#000;color:#d4d4d8;display:flex;align-items:center;gap:10px;padding:6px 16px;font-size:13px;flex-wrap:wrap}
+#demo b{font-weight:650;color:#fff}
+#demo button{background:transparent;color:#d4d4d8;border:1px solid #3f3f46;border-radius:999px;padding:2px 12px;font-size:13px}
+#demo button.on{background:#fff;color:#000;border-color:#fff;font-weight:650}
+
+/* ===== header ===== */
+.in{width:min(100% - 48px,1360px);margin-inline:auto}
+.hd{background:#fff;border-bottom:1px solid var(--e-line)}
+.hrow{display:grid;grid-template-columns:190px minmax(0,1fr) auto;align-items:center;gap:var(--sp-6);padding:16px 0}
+.logo{background:none;border:0;padding:0;display:inline-flex;align-items:center;min-height:48px;color:var(--e-ink)}
+.logo svg{height:36px;width:auto;display:block}
+.sbar{display:flex;align-items:center;gap:var(--sp-3);background:var(--c-ctl);border-radius:999px;padding:0 20px 0 16px;min-height:46px;width:100%;max-width:760px;justify-self:center;color:var(--ink)}
+.sbar:focus-within{box-shadow:var(--focus)}
+.sbar .sb{background:none;border:0;padding:0;display:grid;place-items:center;color:var(--ink)}
+.sbar input{flex:1;min-width:0;border:0;background:transparent;min-height:46px;font:400 15px/1.2 var(--font);color:var(--ink);outline:none}
+.sbar input::placeholder{color:var(--c-mute)}
+.hr{display:flex;align-items:center;gap:var(--sp-2)}
+.hbtn{display:inline-flex;align-items:center;gap:10px;background:none;border:0;border-radius:14px;padding:6px 12px;min-height:52px;text-align:left;position:relative}
+.hbtn:hover{background:var(--e-soft)}
+.hbtn .t{display:flex;flex-direction:column;line-height:1.15;font-weight:650;font-size:16px}
+.hbtn .t small{font-weight:400;font-size:14px;color:var(--e-mute)}
+.cb{order:3;background:var(--e-ink);color:#fff;border-radius:99px;min-width:20px;height:20px;display:grid;place-items:center;font-size:12px;font-weight:650;padding:0 5px}
+@media(max-width:1000px){.hbtn .t{display:none}.hrow{grid-template-columns:150px minmax(0,1fr) auto;gap:12px}}
+@media(max-width:640px){.hrow{grid-template-columns:1fr auto}.hrow .sbar{grid-column:1/-1;grid-row:2}.in{width:min(100% - 32px,100%)}}
+.wrap{width:min(100% - 48px,1360px);margin:0 auto;padding:0 0 var(--sp-16);min-height:62vh}
+@media(max-width:640px){.wrap{width:min(100% - 32px,100%)}}
+.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--e-mute);padding:20px 0}
+.crumb a{text-decoration:none;color:var(--e-mute)}
+.crumb a:hover{color:var(--e-ink);text-decoration:underline}
+.crumb b{color:var(--e-ink);font-weight:650}
+.crumb svg{color:var(--e-mute);width:13px;height:13px}
+
+/* ===== buttons ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;background:var(--e-ink);color:#fff;border:0;border-radius:28px;padding:0 24px;font:650 18px/1.2 var(--font);white-space:nowrap;text-decoration:none}
+.btn:hover{opacity:.86}
+.btn.sec{background:#fff;color:var(--e-ink);border:1.5px solid var(--e-ink)}
+.btn.sec:hover{opacity:1;background:var(--e-soft)}
+.btn.sm{min-height:44px;font-size:16px;padding:0 18px}
+.btn.full{width:100%}
+.btn[disabled],.btn.off{background:#EEEEEE;color:#6B6B6B;cursor:not-allowed;border:0}
+.btn[disabled]:hover{opacity:1}
+.lnk{background:none;border:0;padding:0;min-height:36px;font-weight:650;font-size:16px;text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;gap:6px}
+.ic{flex:none}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 12px;font:650 14px/1.2 var(--font);background:var(--subtle);color:#3a3a3a;width:fit-content}
+.pill.rc{background:var(--t-ink);color:#fff}
+.pill.wn{background:var(--wn-halo);color:var(--wn)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-size:16px;opacity:0;pointer-events:none;transition:.2s;z-index:60;max-width:90vw}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block;flex:none}
+
+/* ===== google (simulated, deliberately not the shop's design) ===== */
+.g{background:#fff;min-height:calc(100vh - 36px);font-family:"Google Sans Flex",sans-serif;color:#202124;font-size:16px}
+.g .top{display:flex;align-items:center;gap:24px;padding:20px 28px;border-bottom:1px solid #ebebeb;flex-wrap:wrap}
+.g .top .w{font-size:24px;color:#5f6368;letter-spacing:-.5px}
+.g .box{flex:1;max-width:620px;border:1px solid #dfe1e5;border-radius:24px;padding:10px 18px;box-shadow:0 1px 6px rgba(32,33,36,.12);font-size:16px;min-width:200px}
+.g .tabs{display:flex;gap:22px;padding:0 28px;font-size:14px;color:#5f6368;border-bottom:1px solid #ebebeb}
+.g .tabs span{padding:12px 0}
+.g .tabs .a{color:#1a73e8;border-bottom:3px solid #1a73e8}
+.g .res{max-width:650px;padding:14px 28px 60px 160px}
+@media(max-width:1000px){.g .res{padding-left:28px}}
+.g .meta{font-size:12px;color:#5f6368;margin:0 0 18px}
+.g .r{margin-bottom:28px}
+.g .site{display:flex;align-items:center;gap:10px;font-size:14px;color:#202124;line-height:1.3}
+.g .fav{width:28px;height:28px;border-radius:50%;background:#1a73e8;color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.g .site small{display:block;color:#4d5156;font-size:12px}
+.g .t{display:block;font-size:20px;color:#1a0dab;text-decoration:none;margin:6px 0 3px;line-height:1.3;background:none;border:0;padding:0;text-align:left;font-family:inherit;cursor:pointer}
+.g .t:hover{text-decoration:underline}
+.g .s{font-size:14px;color:#4d5156;line-height:1.58}
+.g .s b{color:#202124}
+.g .proto{font-size:12px;color:#5f6368;background:#f1f3f4;border-radius:6px;display:inline-block;padding:3px 8px;margin-bottom:12px}
+
+/* ===== product (storefront family) ===== */
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:var(--sp-12);padding:var(--sp-8);border:1px solid var(--e-line);border-radius:30px}
+@media(max-width:900px){.hero{grid-template-columns:1fr;gap:var(--sp-8);padding:20px}}
+.fig{background:var(--e-soft);border-radius:24px;display:grid;place-items:center;aspect-ratio:1/1;max-height:560px;width:100%;overflow:hidden}
+.fig img{width:78%;height:78%;object-fit:contain;mix-blend-mode:multiply}
+.fig svg{width:78%;height:78%}
+.thumbs{display:flex;gap:var(--sp-3);margin-top:var(--sp-4)}
+.thumbs button{width:84px;height:84px;padding:6px;border:1.5px solid var(--e-line);border-radius:16px;background:var(--e-soft)}
+.thumbs button[aria-pressed=true]{border-color:var(--e-ink)}
+.thumbs img,.thumbs svg{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;border-radius:10px}
+.info h1{font:700 30px/1.15 var(--font);margin-bottom:var(--sp-3)}
+.props{font-size:14px;color:var(--e-mute);display:flex;flex-wrap:wrap;gap:4px 14px;margin-bottom:20px}
+.props span+span::before{content:"·";margin-right:8px}
+.price{font:700 26px/1.1 var(--font)}
+.pn1{font-size:13px;margin-top:8px;color:var(--e-mute);line-height:1.5}
+.props .an{color:var(--e-mute)}
+.props .an b{font-weight:700;color:var(--e-ink)}
+.st{display:flex;align-items:center;gap:10px;margin-top:var(--sp-3);color:var(--wn);font-weight:650;font-size:13px}
+.halo{width:26px;height:26px;border-radius:50%;background:var(--wn-halo);display:grid;place-items:center;flex:none}
+.halo i{width:11px;height:11px;border-radius:50%;background:var(--wn-dot)}
+.st-l{margin-top:var(--sp-3)}
+.buy+.st{margin-top:var(--sp-4)}
+hr.dv{border:0;border-top:1px solid var(--e-line);margin:var(--sp-6) 0}
+.buy{display:grid;grid-template-columns:1fr 3fr 48px;gap:var(--sp-4);align-items:stretch}
+@media(max-width:560px){.buy{grid-template-columns:1fr 2fr 56px}}
+.qty{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--e-line);border-radius:12px;min-height:48px;padding:0 14px;color:#9A9A9A;background:#fff}
+.qty span{font-weight:650;color:#6B6B6B}
+.qty span:nth-child(2){font-weight:400}
+.buy .btn{min-height:48px;font-size:16px;border-radius:14px}
+.heart{border:1px solid var(--e-line);background:#fff;border-radius:12px;display:grid;place-items:center;color:var(--e-ink);min-height:48px}
+.heart:hover{background:var(--e-soft)}
+.heart[aria-pressed=true]{border-color:var(--e-ink)}
+.adv h2{font:650 22px/1.25 var(--font);margin-bottom:var(--sp-3)}
+.adv ul{list-style:none;margin:0;padding:20px 24px;background:var(--e-soft);border-radius:20px;display:grid;gap:10px;font-size:18px}
+.adv li{display:flex;gap:12px;align-items:center}
+.adv li svg{color:var(--ok)}
+.ki{display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-3)}
+.ki p{font-weight:650}
+.ki .btn{min-height:38px;padding:0 18px;font-size:14px;gap:8px}
+.ki .btn svg{width:18px;height:18px}
+
+.blk{margin-top:var(--sp-8);border:1px solid var(--e-line);border-radius:30px;padding:var(--sp-8)}
+@media(max-width:640px){.blk{padding:20px}}
+.blk>h2{font:650 26px/1.25 var(--font)}
+.blk>.lead{font-size:16px;color:var(--e-mute);margin-top:6px}
+/* tabs (technical family) */
+.tabs{display:flex;justify-content:flex-start}
+.tl{display:inline-flex;background:var(--subtle);border-radius:999px;padding:6px;gap:4px;max-width:100%;overflow-x:auto}
+.tl button{border:0;background:transparent;color:#3a3a3a;border-radius:999px;min-height:48px;padding:0 26px;font:400 18px/1.2 var(--font);white-space:nowrap}
+.tl button:hover{color:#000}
+.tl button[aria-selected=true]{background:var(--t-ink);color:#fff;font-weight:650}
+.tp{margin-top:var(--sp-8)}
+.tp h2{font:650 21px/1.25 var(--font);margin-bottom:var(--sp-3)}
+.tp .p{max-width:80ch;font-size:18px;line-height:1.5;color:#2a2a2a;margin-bottom:var(--sp-3)}
+.tp ul{margin:0 0 var(--sp-3) 22px;padding:0;line-height:1.6;max-width:80ch}
+.tp .more{background:none;border:0;padding:0;min-height:36px;font-weight:650;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.td{width:100%;border-collapse:collapse}
+.td tr{border-bottom:1px solid var(--t-div)}
+.td th{width:33%;text-align:left;font-weight:650;color:var(--t-ink);padding:20px 8px 20px 4px;font-size:18px}
+.td td{color:var(--t-val);font-weight:400;padding:20px 4px;font-size:18px}
+.sub{font-size:16px;color:var(--e-mute);margin-top:var(--sp-4)}
+.docs{border-top:1px solid var(--t-div)}
+.doc{display:flex;gap:var(--sp-4);align-items:center;justify-content:space-between;flex-wrap:wrap;padding:18px 4px;border-bottom:1px solid var(--t-div)}
+.doc>div{display:flex;gap:14px;align-items:center}
+.doc b{font-weight:650;color:var(--t-ink);display:block}
+.doc small{color:var(--t-val);font-size:16px;font-weight:600}
+
+/* comparison table */
+.tbar{display:flex;justify-content:flex-end;margin-top:var(--sp-4)}
+.sw{display:inline-flex;align-items:center;gap:12px;font:450 16px/1.2 var(--font);cursor:pointer;position:relative;user-select:none}
+.sw input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.sw i{width:46px;height:26px;border-radius:99px;background:#CACACA;position:relative;transition:.15s;flex:none}
+.sw i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.15s}
+.sw input:checked+i{background:var(--e-ink)}
+.sw input:checked+i::after{left:23px}
+.sw input:focus-visible+i{box-shadow:var(--focus)}
+.xs{overflow-x:auto;margin-top:var(--sp-4);padding:20px 0 4px}
+table.diff{border-collapse:separate;border-spacing:0;width:100%;min-width:1080px;table-layout:fixed}
+.diff th,.diff td{padding:16px 20px;text-align:left;vertical-align:middle;border-bottom:1px solid var(--t-div);font-size:16px}
+.diff thead th{vertical-align:top;padding-top:24px;padding-bottom:20px}
+.diff th.lh{width:17%}
+.diff th.rl{font-weight:650;color:#000}
+.diff td{color:#000;font-weight:400}
+.diff td.orig{color:#000}
+.diff .rec{border-left:1.5px solid var(--t-ink);border-right:1.5px solid var(--t-ink)}
+.diff thead .rec{position:relative;border-top:1.5px solid var(--t-ink);border-radius:24px 24px 0 0}
+.diff tbody tr:last-child th,.diff tbody tr:last-child td{border-bottom:0}
+.diff tbody tr:last-child td.rec{border-bottom:1.5px solid var(--t-ink);border-radius:0 0 24px 24px}
+.ph{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.ph img{width:112px;height:112px;object-fit:contain;mix-blend-mode:multiply;background:#fff}
+.ph .nm{font:650 18px/1.2 var(--font);color:var(--t-ink)}
+.ph .ds{font-size:16px;color:#000;font-weight:400}
+.ph .sp2{font-size:14px;color:var(--c-mute);font-weight:400}
+.pill.flt{position:absolute;top:-17px;left:50%;transform:translateX(-50%);min-height:32px;padding:0 16px;font-size:14px;white-space:nowrap}
+.cv{display:flex;gap:10px;align-items:flex-start}
+.cv svg{margin-top:2px}
+.tip{position:relative;display:inline-flex;cursor:help;flex:none;border-radius:6px}
+.tip::after{content:attr(data-tip);position:absolute;left:-8px;top:calc(100% + 6px);width:230px;background:#000;color:#fff;font-size:13px;font-weight:400;line-height:1.35;padding:8px 10px;border-radius:10px;opacity:0;pointer-events:none;transition:.12s;z-index:5}
+.tip:hover::after,.tip:focus::after{opacity:1}
+.cv.wn svg{color:var(--wn)}
+.cv.nw{padding-left:30px}
+.cs{display:block;font-size:14px;font-weight:400;margin-top:2px;color:var(--c-mute)}
+.rl .lk{float:right;color:#9a9a9a;margin-left:8px}
+table.diff.only tr.same th,table.diff.only tr.same td{opacity:.3}
+.diff tr.act th,.diff tr.act td{padding-top:22px;padding-bottom:24px;vertical-align:bottom}
+.diff tr.act th small{display:block;font-weight:400;color:var(--c-mute);font-size:14px;margin-top:4px}
+.diff .pr{font:700 20px/1.1 var(--font);color:var(--e-ink);margin-bottom:12px}
+.diff .pr small{font-size:14px;font-weight:400;color:var(--c-mute);margin-left:4px}
+.fine{margin-top:var(--sp-16);font-size:14px;color:#2a2a2a;line-height:1.5}
+.fine p+p{margin-top:8px;color:var(--c-mute)}
+
+/* ===== footer ===== */
+footer{background:#000;color:#B8B8B8;font-size:16px}
+.fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-8);padding-top:var(--sp-12);padding-bottom:var(--sp-8)}
+@media(max-width:900px){.fgrid{grid-template-columns:1fr 1fr}}
+footer h4{font:650 18px/1.3 var(--font);color:#fff;margin-bottom:var(--sp-3)}
+footer p{margin-bottom:6px}
+footer .fl{display:block;background:none;border:0;padding:0;color:#B8B8B8;text-align:left;min-height:32px;font-size:16px}
+footer .fl:hover{color:#fff;text-decoration:underline}
+.nl{display:grid;gap:var(--sp-3);margin-top:var(--sp-3)}
+.nl .row{display:flex;gap:var(--sp-2)}
+.nl input[type=email]{flex:1;min-width:0;min-height:48px;border:0;border-radius:999px;background:#1E1E1E;padding:0 20px;font-size:16px;color:#fff}
+.nl input[type=email]::placeholder{color:#8C8C8C}
+footer .btn{background:#fff;color:#000}
+.nl label{display:flex;gap:8px;font-size:14px;align-items:flex-start}
+.pay{display:flex;gap:8px;flex-wrap:wrap}
+.pay span{border:1px solid #3A3A3A;border-radius:999px;padding:5px 14px;font-size:14px;font-weight:600;color:#fff}
+.fbot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding-top:var(--sp-6);padding-bottom:var(--sp-6);border-top:1px solid #2A2A2A;font-size:14px}
+.flogo svg{height:30px;width:auto;display:block;color:#fff;--bolt:#000}
+
+/* ===== search (catalogue family) ===== */
+.cat{color:var(--ink)}
+.cat .ph1{text-align:center;padding:var(--sp-8) 0 var(--sp-6);border-bottom:1px solid var(--c-div);margin-bottom:var(--sp-6)}
+.pt{font:500 40px/1.2 var(--font);color:var(--ink)}
+@media(max-width:640px){.pt{font-size:30px}}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:var(--sp-6)}
+.count{display:inline-flex;align-items:center;gap:8px;background:var(--c-ctl);color:var(--ink);border-radius:999px;padding:6px 18px;font:650 16px/1.3 var(--font)}
+.seg{display:inline-flex;background:var(--c-ctl);border-radius:999px;padding:5px;gap:4px}
+.seg button{border:0;background:transparent;border-radius:999px;min-height:42px;padding:0 22px;font:450 16px/1.2 var(--font);color:var(--ink)}
+.seg button.on{background:var(--ink);color:#fff;font-weight:650}
+.panel{background:#fff;border:1.5px solid var(--c-bd);border-radius:30px}
+.ai{padding:var(--sp-8);margin-bottom:var(--sp-6);position:relative}
+.aih{display:flex;gap:14px;align-items:center;margin-bottom:var(--sp-4)}
+.aih .sp{width:44px;height:44px;border-radius:50%;background:var(--c-ctl);display:grid;place-items:center;flex:none}
+.aih h2{font:450 22px/1.3 var(--font)}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:var(--sp-4)}
+.chip{min-height:46px;border:0;background:var(--c-ctl);color:var(--ink);border-radius:999px;padding:0 22px;font:450 18px/1.2 var(--font)}
+.chip:hover{background:#E8E8EE}
+.chip.on{background:var(--ink);color:#fff;font-weight:650}
+.chip.clr{background:#fff;color:var(--c-mute);border:1.5px dashed var(--c-bd)}
+.aiin{display:flex;gap:var(--sp-3);flex-wrap:wrap}
+.aiin .f{flex:1;min-width:260px;display:flex;align-items:center;background:var(--c-ctl);border-radius:999px;padding-left:22px}
+.aiin .f:focus-within{box-shadow:var(--focus)}
+.aiin input[type=text]{flex:1;border:0;min-height:52px;background:transparent;min-width:0;font:450 18px/1.2 var(--font);outline:none;color:var(--ink)}
+.aiin input::placeholder{color:var(--c-mute)}
+.phb{border:0;background:transparent;color:var(--ink);padding:0 20px;min-height:52px;display:grid;place-items:center}
+.pop{position:absolute;right:var(--sp-8);top:calc(100% - 20px);z-index:20;background:#fff;border:1.5px solid var(--c-bd);border-radius:24px;padding:16px;width:340px}
+.pop h4{font:650 16px/1.3 var(--font);margin-bottom:10px}
+.pop .opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;border:1px solid var(--c-div);border-radius:16px;padding:8px;margin-bottom:8px;font-size:16px}
+.pop .opt:hover{border-color:var(--ink)}
+.pop .tpv{width:56px;height:40px;border-radius:6px;flex:none}
+.pop .opt small{display:block;color:var(--c-mute);font-size:14px}
+.pop label.opt{cursor:pointer;font-weight:650;margin:0}
+.note{margin-top:var(--sp-4);font-size:16px;background:var(--c-ctl);border-radius:16px;padding:12px 16px}
+.fallback{background:var(--wn-halo);color:var(--wn);border-radius:16px;padding:12px 18px;margin-bottom:var(--sp-4);font-size:16px;font-weight:450}
+.cat .xs{margin-top:0}
+table.res{width:100%;border-collapse:collapse;min-width:960px;font-size:16px}
+table.res th{text-align:left;font-weight:650;color:var(--ink);padding:18px 16px;border-bottom:1px solid var(--c-bd)}
+table.res td{padding:16px;border-bottom:1px solid var(--c-div);vertical-align:middle;color:var(--ink)}
+table.res tr:last-child td{border-bottom:0}
+table.res td.n{white-space:nowrap}
+.pn{display:flex;gap:14px;align-items:center}
+.pn img{width:44px;height:44px;object-fit:contain;background:#fff;border:1px solid var(--c-div);border-radius:14px;flex:none;mix-blend-mode:multiply}
+.pn b{display:block;line-height:1.3;font-weight:650}
+.pn span{color:var(--c-mute);font-size:14px}
+.av{display:inline-flex;align-items:center;gap:8px;font-size:16px;font-weight:450}
+.av .dot{background:var(--ok)}
+.av.w .dot{background:var(--wn-dot)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:24px}
+.card{display:flex;flex-direction:column;overflow:hidden}
+.card .top{display:grid;place-items:center;padding:20px;height:210px;border-bottom:1px solid var(--c-div)}
+.card .top img{height:100%;width:auto;max-width:100%;object-fit:contain;mix-blend-mode:multiply}
+.card .bd{padding:24px;flex:1;display:flex;flex-direction:column;gap:6px}
+.card h3{font:450 22px/1.25 var(--font)}
+.card .sp{font-size:16px;color:var(--ink)}
+.card .sku{font-size:16px;color:var(--c-mute)}
+.card .pr{font:650 22px/1.2 var(--font);margin:6px 0}
+.card .act{border:0;border-top:1px solid var(--c-div);background:#fff;min-height:64px;font:650 18px/1.2 var(--font);color:var(--ink)}
+.card .act:hover{background:var(--c-ctl)}
+
+/* ===== drawer ===== */
+#scrim{position:fixed;inset:0;background:rgba(15,15,39,.4);opacity:0;pointer-events:none;transition:.2s;z-index:40}
+#scrim.on{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;right:0;height:100%;width:min(460px,100vw);background:#fff;border-left:1px solid var(--e-line);z-index:50;transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column;visibility:hidden}
+#drawer.on{transform:none;visibility:visible}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:16px 16px 16px 24px;border-bottom:1px solid var(--e-line)}
+.dh h2{font:650 26px/1.25 var(--font)}
+.x{background:none;border:0;border-radius:50%;width:48px;height:48px;display:grid;place-items:center}
+.x:hover{background:var(--e-soft)}
+.db{flex:1;overflow:auto;padding:var(--sp-6)}
+.it{border:1px solid var(--e-line);border-radius:20px;padding:18px;margin-bottom:var(--sp-3)}
+.it .t{display:flex;justify-content:space-between;gap:12px}
+.it .t b{display:block;line-height:1.3;font-weight:650;font-size:16px}
+.it .t span{color:var(--e-mute);font-size:14px}
+.it .pp{font:700 18px/1.2 var(--font);text-align:right}
+.it .chk{margin-top:12px;font-size:14px;background:var(--ok-halo);color:#1F4D3F;border-radius:12px;padding:8px 12px}
+.it .chk.w{background:var(--wn-halo);color:var(--wn);margin-top:6px}
+.it .dl{margin-top:12px;font-size:14px;color:var(--e-mute);display:flex;gap:8px;align-items:center}
+.it .bt{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.step{display:inline-flex;align-items:center;border:1px solid var(--e-line);border-radius:14px}
+.step button{background:none;border:0;width:44px;height:44px;font-size:20px;font-weight:650;border-radius:14px}
+.step button:hover{background:var(--e-soft)}
+.step span{min-width:32px;text-align:center;font-weight:650}
+.rm{background:none;border:0;color:var(--e-mute);font-size:14px;text-decoration:underline;min-height:44px;padding:0 4px}
+.df{border-top:1px solid var(--e-line);padding:var(--sp-6)}
+.sum{display:flex;justify-content:space-between;margin-bottom:4px;font-size:16px}
+.sum.tot{font:700 22px/1.2 var(--font);margin:12px 0 var(--sp-4)}
+.empty{text-align:center;color:var(--e-mute);padding:60px 10px}
+.done{text-align:center;padding:48px 10px}
+.done .ring{width:72px;height:72px;border-radius:50%;background:var(--ok-halo);color:#1F4D3F;display:grid;place-items:center;margin:0 auto var(--sp-4);font-size:34px}
+.done h3{font:650 24px/1.25 var(--font);margin-bottom:8px}
+.done p{color:var(--e-mute);margin-bottom:6px;font-size:16px}
+
+/* ===== KI chat ===== */
+#chat{position:fixed;top:0;right:0;height:100%;width:min(480px,100vw);background:#fff;border-left:1px solid var(--e-line);z-index:50;transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column;visibility:hidden}
+#chat.on{transform:none;visibility:visible}
+.kh{display:flex;justify-content:space-between;align-items:center;padding:16px 16px 16px 24px;border-bottom:1px solid var(--e-line)}
+.kh h2{font:650 22px/1.25 var(--font);display:flex;gap:10px;align-items:center}
+.kh small{display:block;font:400 14px/1.3 var(--font);color:var(--e-mute)}
+.kctx{margin:16px 24px 0;padding:10px 14px;background:var(--e-soft);border-radius:14px;font-size:14px;display:flex;gap:10px;align-items:center}
+.kctx img{width:40px;height:40px;object-fit:contain;mix-blend-mode:multiply}
+.kmsgs{flex:1;overflow:auto;padding:20px 24px;display:flex;flex-direction:column;gap:12px}
+.kb{max-width:88%;padding:12px 16px;border-radius:20px;font-size:16px;line-height:1.45}
+.kb.ai{background:var(--e-soft);border-bottom-left-radius:6px;align-self:flex-start}
+.kb.me{background:#000;color:#fff;border-bottom-right-radius:6px;align-self:flex-end}
+.kc{align-self:stretch;display:grid;gap:8px}
+.kcard{display:flex;gap:12px;align-items:center;border:1px solid var(--e-line);border-radius:16px;padding:10px}
+.kcard img{width:56px;height:56px;object-fit:contain;mix-blend-mode:multiply;flex:none}
+.kcard div{flex:1;min-width:0;font-size:14px}
+.kcard b{display:block;font-weight:650;font-size:16px}
+.kcard .btn{min-height:40px;font-size:14px;padding:0 14px;border-radius:14px}
+.kq{display:flex;gap:8px;flex-wrap:wrap;padding:0 24px 12px}
+.kq button{border:1px solid var(--e-line);background:#fff;border-radius:999px;min-height:40px;padding:0 16px;font:450 15px/1.2 var(--font)}
+.kq button:hover{background:var(--e-soft)}
+.kf{display:flex;gap:10px;padding:0 24px 24px}
+.kf input{flex:1;min-width:0;background:var(--c-ctl);border:0;border-radius:999px;min-height:52px;padding:0 20px;font:450 16px/1.2 var(--font);outline:none}
+.kf input:focus{box-shadow:var(--focus)}
+.kf button{width:52px;height:52px;border-radius:50%;border:0;background:#000;color:#fff;display:grid;place-items:center}
+.doc img{width:64px;height:64px;object-fit:contain;mix-blend-mode:multiply;border:1px solid var(--t-div);border-radius:14px;background:#fff;flex:none}
+.kh,.kctx,.kq,.kf{flex:none}
+
+.sim{margin-top:var(--sp-12);background:none;padding:0}
+.sim h2{font:650 26px/1.25 var(--font);margin-bottom:var(--sp-6)}
+.simg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-4)}
+@media(max-width:1000px){.simg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.simg{grid-template-columns:1fr}}
+.sc{background:#fff;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:6px}
+.sc .si{height:170px;display:grid;place-items:center;margin-bottom:8px}
+.sc .si img{height:100%;width:auto;max-width:100%;object-fit:contain;mix-blend-mode:multiply}
+.sc b{font:450 18px/1.3 var(--font)}
+.sc .sk{font-size:14px;color:var(--e-mute)}
+.sc .sp3{font:700 20px/1.2 var(--font);margin:6px 0 10px}
+.sc .btn{margin-top:auto}
+.sc .si img{height:170px;width:100%;max-width:100%;object-fit:contain}
+.sc .si{overflow:hidden}
+
+.bh{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-4);flex-wrap:wrap}
+.bh h2{font:650 26px/1.25 var(--font)}
+.blk>.bh+.xs{margin-top:var(--sp-4)}
+.simg{display:flex!important;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;margin-top:var(--sp-6)}
+.sc{flex:0 0 268px;scroll-snap-align:start;background:#fff;border:1px solid var(--e-line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px;color:inherit;text-decoration:none}
+.sc:hover{border-color:var(--e-ink)}
+.sc b{font:450 18px/1.3 var(--font)}
+.sc .sp3{margin-top:auto;padding-top:14px;text-align:right;font:700 22px/1.2 var(--font)}
+.sc .sp3 small{display:block;font:400 13px/1.3 var(--font);color:var(--e-mute)}
+.sc .av{font-size:14px}
+.arr{display:flex;gap:8px}
+.arr button{width:44px;height:44px;border-radius:50%;border:1px solid var(--e-line);background:#fff;display:grid;place-items:center}
+.arr button:hover{border-color:var(--e-ink)}
+.ph img[data-p]{cursor:pointer}
+.nm.lk{background:none;border:0;padding:0;text-align:left;cursor:pointer}
+.nm.lk:hover{text-decoration:underline}
+.st.ok{color:#1F4D3F}
+.st.ok .halo{background:var(--ok-halo)}
+.st.ok .halo i{background:var(--ok)}
+.qty.act{color:var(--e-ink)}
+.qty.act button{background:none;border:0;font-size:20px;font-weight:650;width:32px;height:40px}
+.qty.act button:disabled{color:#BDBDBD;cursor:not-allowed}
+.qty.act span{color:var(--e-ink)}
+.cmpn{display:flex;gap:14px;align-items:flex-start;background:var(--e-soft);border-radius:20px;padding:16px 20px;margin-top:var(--sp-4);font-size:16px}
+.cmpn svg{color:var(--ok);margin-top:2px}
+.cmpn b{font-weight:650;display:block}
+.cmpn p{color:var(--e-mute);margin:2px 0 4px}
+.kn{background:none;border:0;padding:0;font:650 16px/1.3 var(--font);text-align:left;text-decoration:underline;display:block}
+.pn .pnb{background:none;border:0;padding:0;display:flex;gap:14px;align-items:center;text-align:left}
+.pn .pnb:hover b{text-decoration:underline}
+
+.card .top{height:150px!important;padding:12px!important;overflow:hidden}
+.card .top img{height:126px!important;width:100%!important;max-width:100%}
+.card{color:inherit;text-decoration:none}
+.card:hover{border-color:var(--ink)}
+.card h3{font-size:18px}
+.card .pr{font-size:20px}
+
+/* ===== cards: equal height ===== */
+.tiles{grid-template-columns:repeat(auto-fill,minmax(232px,1fr))!important;gap:16px!important}
+.tiles .sc{flex:none;min-width:0}
+.sc b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
+.sc .sk{font-size:13px;color:var(--e-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc .av{min-height:20px}
+.sc .si{overflow:hidden}
+.sc .si img{height:170px;width:100%;object-fit:contain;mix-blend-mode:multiply}
+.sc.tl{border-color:var(--c-bd)}
+.sc.tl:hover{border-color:var(--ink)}
+.fig img{mix-blend-mode:multiply}
+
+/* ===== pre-footer ===== */
+.nlb{margin-top:var(--sp-16);background:var(--e-soft);padding:var(--sp-12) 0}
+.nlb .in{text-align:center}
+.nlb h2{font:700 30px/1.2 var(--font);margin-bottom:var(--sp-3)}
+.nlb p{font-size:16px;color:var(--e-mute);margin-bottom:var(--sp-6)}
+.nlb .nl{display:flex;gap:var(--sp-2);justify-content:center;margin:0}
+.nlb .nl input[type=email]{flex:0 1 380px;background:#fff;color:var(--e-ink);border:1px solid var(--e-line)}
+.nlb .nl input[type=email]::placeholder{color:var(--e-mute)}
+.nlb .btn{background:var(--e-ink);color:#fff;min-height:48px}
+.payrow{padding:var(--sp-6) 0;display:flex;align-items:center;gap:var(--sp-4);flex-wrap:wrap}
+.payrow h4{font:650 16px/1.3 var(--font);color:var(--e-ink)}
+.payrow .pay span{border:1px solid var(--e-line);color:var(--e-ink);background:#fff;font-weight:450;padding:8px 16px;font-size:14px}
+.payrow .pay .more{background:var(--e-soft)}
+
+/* ===== Präsentation ===== */
+.pres{background:#EDEDED;height:calc(100vh - 36px);position:relative;overflow:hidden}
+.pstage{position:absolute;inset:0 0 76px 0}
+.pslide{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;box-shadow:0 8px 40px rgba(0,0,0,.14);border-radius:12px;overflow:hidden}
+.pctl{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--e-line);border-radius:999px;padding:6px 8px}
+.pctl button{width:44px;height:44px;border-radius:50%;border:0;background:var(--e-ink);color:#fff;display:grid;place-items:center}
+.pctl button[disabled]{background:#EEEEEE;color:#9a9a9a;cursor:not-allowed}
+.pctl span{font:650 16px/1 var(--font);min-width:64px;text-align:center}
+.sl{background:#fff;color:#000;font-family:var(--font);padding:128px 128px 160px;width:1920px;height:1080px;position:relative;overflow:hidden;box-sizing:border-box;font-variant-numeric:normal}
+.sl h2{font-size:64px;line-height:1.12;font-weight:700;margin:0 0 56px;max-width:1500px}
+.sl h3{font-size:36px;line-height:1.2;font-weight:650;margin:0 0 12px}
+.sl p{font-size:30px;line-height:1.4;margin:0}
+.sl .s-eb{font-size:26px;font-weight:400;color:#575757;margin:0 0 20px}
+.sl .s-row{display:flex;gap:40px}
+.sl .s-card{border:1.5px solid #DADADA;border-radius:36px;padding:48px;flex:1;display:flex;flex-direction:column;gap:16px}
+.sl .s-card.soft{background:#F3F3F3;border-color:#F3F3F3}
+.sl .s-pill{display:inline-block;border-radius:999px;padding:10px 24px;font-size:26px;font-weight:650;background:#000120;color:#fff;align-self:flex-start}
+.sl .s-num{width:64px;height:64px;border-radius:50%;background:#000;color:#fff;font-size:30px;font-weight:700;display:flex;align-items:center;justify-content:center}
+</style>
+</head>
+<body>
+
+<div id="demo" role="tablist" aria-label="Demo-Zustände">
+  <b>Demo</b>
+  <button data-go="google" role="tab">Google Einstieg</button>
+  <button data-go="produkt" role="tab">Produktseite (Eingestellt)</button>
+  <button data-go="suche" role="tab">Suchergebnisse &amp; KI-Helfer</button>
+</div>
+
+<div id="app"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="scrim"></div>
+<aside id="drawer" aria-label="Warenkorb"></aside>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)};
+var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+
+/* ---------- Icons ---------- */
+var IC={
+ sparkle:'<path d="M12 2 14.5 9.5 22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2Z"/><path d="M20 2v4m-2-2h4"/>',
+ right:'<path d="M4 12h15m-6-6 6 6-6 6"/>',
+ down:'<path d="M12 4v15m-6-6 6 6 6-6"/>',
+ warning:'<path d="M10.3 4.4 2.6 18a1 1 0 0 0 .9 1.5h17a1 1 0 0 0 .9-1.5L13.7 4.4a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 2.8v.2"/>',
+ compare:'<path d="M12 3v18"/><rect x="3" y="6" width="6" height="12" rx="1"/><rect x="15" y="6" width="6" height="12" rx="1"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8v.2"/>',
+ close:'<path d="m6 6 12 12M18 6 6 18"/>',
+ search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>',
+ cart:'<path d="M2 4h3l3 11h10l3-8H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/>',
+ file:'<path d="M6 3h8l4 4v14H6zM14 3v5h4m-9 5h6m-6 4h6"/>',
+ camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+ truck:'<path d="M2 6h11v10H2zM13 10h5l3 3v3h-8"/><circle cx="7" cy="17.5" r="1.5"/><circle cx="17" cy="17.5" r="1.5"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
+ heart:'<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.2 4.3 4.3 0 0 1 19.5 10C19.5 15.4 12 20 12 20Z"/>',
+ lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+ check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+ shield:'<path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"/><path d="m9 12 2.2 2.2L15 10.5"/>',
+ chev:'<path d="m6 9 6 6 6-6"/>',
+ up:'<path d="M12 20V5m-6 6 6-6 6 6"/>'
+};
+function ic(n,s,st){s=s||20;return '<svg class="ic" style="'+(st||"")+'" aria-hidden="true" width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+IC[n]+'</svg>'}
+
+/* ---------- Daten ---------- */
+var CAT=[
+ {sku:"LUM-4165-6W-EVO",name:"CEE-Wandsteckdose 16A, IP67",lab:"Ähnlichste Alternative",type:"Wandsteckdose",amp:16,poles:5,volt:400,ip:67,av:0,price:24.90,compat:1,note:"Kabeleinführung M25 statt M20 – ggf. Verschraubung anpassen."},
+ {sku:"LUM-4165-6W-HD",name:"CEE-Wandsteckdose 16A, Metallgehäuse",lab:"Robuste Alternative",type:"Wandsteckdose",amp:16,poles:5,volt:400,ip:66,av:0,price:42.50,compat:1,note:"Bohrloch 70×85 mm – neue Bohrung nötig."},
+ {sku:"LUM-SET-4165-IP67",name:"Komplett-Set: Wandsteckdose + Stecker, IP67",lab:"Komplett-Set",type:"Wandsteckdose",amp:16,poles:5,volt:400,ip:67,av:0,price:38.90,compat:1,note:"Kabeleinführung M25 statt M20 – Bauform prüfen."},
+ {sku:"LUM-4132-6A",name:"CEE-Anbaudose 16A, IP44",lab:"Anbaudose",type:"Anbaudose",amp:16,poles:5,volt:400,ip:44,av:0,price:18.90},
+ {sku:"LUM-4116-6K",name:"CEE-Kupplung 16A, IP67",lab:"Kupplung",type:"Kupplung",amp:16,poles:5,volt:400,ip:67,av:0,price:21.50},
+ {sku:"LUM-4264-6W",name:"CEE-Wandsteckdose 32A, IP67",lab:"32 A",type:"Wandsteckdose",amp:32,poles:5,volt:400,ip:67,av:1,price:54.20},
+ {sku:"LUM-4232-6A",name:"CEE-Anbaudose 32A, IP67",lab:"32 A",type:"Anbaudose",amp:32,poles:5,volt:400,ip:67,av:0,price:39.90},
+ {sku:"LUM-4232-6K",name:"CEE-Kupplung 32A, IP67",lab:"32 A",type:"Kupplung",amp:32,poles:5,volt:400,ip:67,av:1,price:36.80},
+ {sku:"LUM-4165-6S",name:"CEE-Stecker 16A, IP44",lab:"Stecker",type:"Stecker",amp:16,poles:5,volt:400,ip:44,av:0,price:12.40},
+ {sku:"LUM-4065-3W",name:"CEE-Wandsteckdose 16A, 3-polig, 230V",lab:"3-polig",type:"Wandsteckdose",amp:16,poles:3,volt:230,ip:44,av:0,price:14.20}
+];
+var ACC=[
+ {sku:"LUM-KB-10",name:"Gummischlauchleitung H07RN-F 5G2,5, 10 m",type:"Kabel",acc:1,av:0,price:34.90,props:["10 m","5 × 2,5 mm²","H07RN-F"],desc:"Robuste Gummischlauchleitung für Drehstromverbraucher bis 16 A, öl- und wasserbeständig, auch für den Außenbereich.",specs:[["Typ","Gummischlauchleitung H07RN-F"],["Adern","5 × 2,5 mm²"],["Länge","10 m"],["Nennspannung","450/750 V"],["Mantel","Gummi, schwarz"],["Norm","DIN VDE 0282-4"]]},
+ {sku:"LUM-KB-25",name:"Gummischlauchleitung H07RN-F 5G2,5, 25 m",type:"Kabel",acc:1,av:1,price:79.90,props:["25 m","5 × 2,5 mm²","H07RN-F"],desc:"Lange Gummischlauchleitung für Verlängerungen und mobile Anschlüsse bis 16 A.",specs:[["Typ","Gummischlauchleitung H07RN-F"],["Adern","5 × 2,5 mm²"],["Länge","25 m"],["Nennspannung","450/750 V"],["Mantel","Gummi, schwarz"],["Norm","DIN VDE 0282-4"]]},
+ {sku:"LUM-KV-M25",name:"Kabelverschraubung M25, IP68",type:"Verschraubung",acc:1,av:0,price:2.90,props:["M25","IP68","Polyamid"],desc:"Kabelverschraubung mit Zugentlastung für Kabeldurchmesser 13–18 mm.",specs:[["Typ","Kabelverschraubung"],["Gewinde","M25 × 1,5"],["Klemmbereich","13–18 mm"],["Schutzart","IP68"],["Material","Polyamid PA6, schwarz"]]},
+ {sku:"LUM-WK-16",name:"CEE-Wandkombination 16 A mit Schutzkontakt-Steckdose",type:"Kombination",acc:1,av:0,price:46.80,props:["16 A","5-polig","400 V","IP44"],desc:"CEE-Steckdose 16 A mit zusätzlicher Schutzkontakt-Steckdose 230 V in einem Gehäuse.",specs:[["Typ","Wandkombination"],["CEE-Steckdose","16 A, 5-polig, 400 V"],["Schuko","230 V / 16 A"],["Schutzart","IP44"],["Norm","IEC 60309-1 / -2"]]},
+ {sku:"LUM-VT-1632",name:"Baustromverteiler 16 A / 32 A, IP44",type:"Verteiler",acc:1,av:1,price:189.00,props:["32 A","400 V","IP44"],desc:"Mobiler Verteiler mit CEE- und Schutzkontakt-Steckdosen, Schlagschutzgehäuse und Tragebügel.",specs:[["Typ","Baustromverteiler"],["Einspeisung","CEE 32 A, 5-polig"],["Abgänge","2 × CEE 16 A, 3 × Schuko 230 V"],["Schutzart","IP44"],["Norm","DIN VDE 0660-501"]]}
+];
+var OLD={sku:"LUM-4165-6W",name:"CEE-Wandsteckdose 16A, 5-polig, 400V, 6h, IP44",type:"Wandsteckdose",av:2,price:19.90};
+var BY={};CAT.concat(ACC).forEach(function(p){BY[p.sku]=p});
+var IMG={"LUM-4165-6W-HD":"metal","LUM-SET-4165-IP67":"set","LUM-4165-6S":"plug","LUM-4116-6K":"set","LUM-4232-6K":"plug","LUM-4132-6A":"combo","LUM-4232-6A":"combo","LUM-WK-16":"combo","LUM-VT-1632":"verteiler","LUM-KB-10":"kabel","LUM-KB-25":"kabel","LUM-KV-M25":"gland"};
+var AV=["Auf Lager","Verfügbar in 3 Werktagen"];
+var AVT=["Sofort ab Lager – Lieferung morgen","Verfügbar in 3 Werktagen"];
+var CHIPS=[["wand","Wandsteckdose"],["anbau","Anbaudose"],["kupplung","Kupplung"],["ip67","Feuchtraum / IP67"],["a16","16 A"],["a32","32 A"]];
+var DOCS=[["Datenblatt_LUM-4165-6W.pdf","PDF · 212 KB"],["Datenblatt_LUM-4165-6W-EVO.pdf","PDF · 238 KB"],["Masszeichnung.pdf","PDF · 96 KB"]];
+var FIT="Prüfen Sie vor dem Kauf Einbaumaße und elektrische Anforderungen anhand der Herstellerangaben.";
+
+/* ---------- State ---------- */
+var S={view:"google",q:"",chips:{},mode:"tabelle",wish:false,more:false,acct:false,cart:[],cartOpen:false,diffOnly:false,photoOpen:false,desc:"",note:"",img:0,done:false,tab:0,kat:"Wandsteckdose",sku:"LUM-4165-6W",qty:1,ki:{open:false,msgs:[]}};
+
+/* ---------- Helpers ---------- */
+function money(n){return n.toLocaleString("de-DE",{style:"currency",currency:"EUR"})}
+function mwst(){return "zzgl. MwSt."}
+function total(){return S.cart.reduce(function(a,i){return a+BY[i.sku].price*i.qty},0)}
+function toast(t){var e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove("on")},2600)}
+function pic(p){return '<img src="img/'+(IMG[p.sku]||"socket")+'.jpg" alt="'+esc(p.sku)+'">'}
+function gimg(n){return '<img src="img/'+n+'.jpg" alt="CEE-Wandsteckdose">'}
+function drawing(){return '<svg viewBox="0 0 300 300" role="img" aria-label="Maßzeichnung"><rect width="300" height="300" fill="#F3F3F3"/><rect x="80" y="70" width="140" height="170" rx="10" fill="none" stroke="#000120" stroke-width="2"/><circle cx="150" cy="155" r="48" fill="none" stroke="#000120" stroke-width="2"/><circle cx="104" cy="94" r="5" fill="none" stroke="#000120" stroke-width="2"/><circle cx="196" cy="216" r="5" fill="none" stroke="#000120" stroke-width="2"/><line x1="104" y1="260" x2="196" y2="260" stroke="#5B5B5B"/><text x="150" y="278" text-anchor="middle" font-size="13" fill="#5B5B5B" font-family="Google Sans Flex,sans-serif">60</text><line x1="250" y1="94" x2="250" y2="216" stroke="#5B5B5B"/><text x="262" y="160" font-size="13" fill="#5B5B5B" font-family="Google Sans Flex,sans-serif">75</text></svg>'}
+function cnt(){return S.cart.reduce(function(a,i){return a+i.qty},0)}
+
+/* ---------- Layout ---------- */
+function logo(){return '<svg viewBox="0 0 176 40" role="img" aria-label="lumetra." fill="currentColor"><rect x="11" y="1" width="4.5" height="10" rx="2.25"/><rect x="22.5" y="1" width="4.5" height="10" rx="2.25"/><path d="M6 15a5 5 0 0 1 5-5h16a5 5 0 0 1 5 5v7a11 11 0 0 1-8 10.6V38h-4.5v-5.4A11 11 0 0 1 6 22z"/><path d="m20.5 13.5-5.5 8h4l-1 6 5.5-8h-4z" style="fill:var(--bolt,#fff)"/><text x="44" y="29" font-family="Google Sans Flex,sans-serif" font-size="29" font-weight="700" letter-spacing="-1">lumetra.</text></svg>'}
+function header(){
+ var n=cnt();
+ return '<header class="hd"><div class="in hrow"><button class="logo" data-go="produkt" aria-label="lumetra. Startseite">'+logo()+'</button>'+
+ '<form class="sbar" id="hs" role="search"><button class="sb" type="submit" aria-label="Suchen">'+ic("search",20)+'</button><label for="hq" class="vh">Suche</label><input id="hq" type="search" placeholder="Artikelnummer, Hersteller-Nr. oder Beschreibung eingeben..." value="'+esc(S.view==="suche"?S.q:"")+'" autocomplete="off"></form>'+
+ '<div class="hr"><button class="hbtn" data-nav="Anmeldung / Konto" aria-label="Anmelden, Konto">'+ic("user",26)+'<span class="t">Anmelden<small>Konto</small></span></button>'+
+ '<button class="hbtn" data-act="cart" aria-label="Warenkorb öffnen, '+n+' Positionen">'+ic("cart",26)+'<span class="t">Warenkorb<small>'+money(total())+'</small></span>'+(n?'<span class="cb">'+n+'</span>':'')+'</button></div></div></header>'
+}
+function footer(){
+ return '<section class="nlb" aria-label="Newsletter"><div class="in"><h2>Newsletter abonnieren und 10 € Gutschein sichern</h2><p>Jetzt anmelden und exklusive Aktionen, aktuelle News und Angebote immer zuerst erhalten.</p><form class="nl" id="nl"><input type="email" required aria-label="E-Mail-Adresse" placeholder="E-Mail-Adresse"><button class="btn" type="submit">Jetzt anmelden</button></form></div></section>'+
+ ''+
+ '<footer><div class="in fgrid"><div><h4>Kundenservice</h4><p>Mo–Fr 07:00–16:00 Uhr</p><p>Tel. 0800 000 0000</p><p>service@lumetra.example</p></div>'+
+ '<div><h4>Shop-Service</h4>'+["Versand &amp; Lieferung","Rückgabe","Zahlungsarten","Vertrag widerrufen"].map(function(x){return '<button class="fl" data-nav="'+x.replace("&amp;","&")+'">'+x+'</button>'}).join("")+'</div>'+
+ '<div><h4>Rechtliches</h4>'+["Impressum","Datenschutz","AGB"].map(function(x){return '<button class="fl" data-nav="'+x+'">'+x+'</button>'}).join("")+'</div></div>'+
+ '<div class="in fbot"><span class="flogo">'+logo()+'</span><span>Produkte, Preise und Verfügbarkeit sind Beispieldaten. © 2026 Lumetra</span></div></footer>'
+}
+
+/* ---------- View 1: Google ---------- */
+function vGoogle(){
+ return '<div class="g"><div class="top"><span class="w">Suche</span><div class="box">LUM-4165-6W</div></div>'+
+ '<div class="tabs"><span class="a">Alle</span><span>Bilder</span><span>Shopping</span><span>Videos</span><span>News</span></div>'+
+ '<div class="res"><span class="proto">Simulierte Suchergebnisseite · Prototyp</span><p class="meta">Ungefähr 41 Ergebnisse (0,32 Sekunden)</p>'+
+ '<div class="r"><div class="site"><span class="fav">l</span><div>Lumetra<small>https://www.lumetra.de › produkte › cee-wandsteckdosen</small></div></div>'+
+ '<button class="t" data-go="produkt">Lumetra LUM-4165-6W CEE-Wandsteckdose 16A 5-polig 400V IP44 | Lumetra</button>'+
+ '<div class="s">Technische Daten &amp; kompatible Ersatzprodukte für <b>LUM-4165-6W</b> (Produktion eingestellt). Sofort ab Lager lieferbar.</div></div>'+
+ '<div class="r"><div class="site"><span class="fav" style="background:#64748B">e</span><div>Elektro-Fachforum<small>https://forum.elektro-fachwissen.example › cee-steckdosen</small></div></div>'+
+ '<span class="t" style="cursor:default">CEE-Steckdose 16A tauschen – welche Schutzart darf es sein?</span>'+
+ '<div class="s">Diskussion zu Bohrbild, Kabeleinführung und Schutzart beim Austausch älterer CEE-Wandsteckdosen in Produktionshallen …</div></div>'+
+ '<div class="r"><div class="site"><span class="fav" style="background:#64748B">d</span><div>Datenblatt-Archiv<small>https://datenblaetter.example › lumetra</small></div></div>'+
+ '<span class="t" style="cursor:default">Lumetra Datenblätter CEE 16A / 32A – Archiv</span>'+
+ '<div class="s">Ältere Produktdatenblätter als PDF. Hinweis: Einige Artikel sind nicht mehr im aktuellen Sortiment …</div></div>'+
+ '</div></div>'
+}
+
+/* ---------- View 2: Produktseite ---------- */
+var TABS=["Beschreibung","Technische Daten","Dokumente & Downloads","Zubehör","Versand & Rückgabe"];
+var SPECS=[["Nennspannung","400 V"],["Nennstrom","16 A"],["Polzahl / Lage","5-polig / 6h"],["Schutzart","IP44"],["Bohrlochabstand","60 × 75 mm"],["Kabeleinführung","M20"],["Gehäusematerial","PA6 (Polyamid), rot"],["Anschlussart","Schraubklemmen, max. 4 mm²"],["Temperaturbereich","−25 °C bis +40 °C"],["Norm","IEC 60309-1 / -2"],["Status","Produktion eingestellt"]];
+function tabPanel(){
+ var h='<h2>'+TABS[S.tab]+'</h2>';
+ if(S.tab===0){
+  h+='<p class="p">Die CEE-Wandsteckdose LUM-4165-6W ist für die feste Montage an Wänden und Maschinenverkleidungen in Produktion, Werkstatt und Lager ausgelegt. Das schlagzähe PA6-Gehäuse hält Stößen, Ölnebel und Reinigungsmitteln stand; Schraubklemmen mit Zugentlastung sichern den Anschluss von Drehstromleitungen bis 16 A.</p>';
+  if(S.more)h+='<p class="p">Typische Einsätze: Anschluss von Werkzeugmaschinen, Absauganlagen, mobilen Drehstromverbrauchern und Baustromverteilern. Mit Schutzart IP44 eignet sich der Artikel für Innenräume mit gelegentlicher Spritzwasserbelastung.</p><ul><li>5-polig (3P+N+E), 400 V, 16 A, Lage 6h</li><li>Bohrlochabstand 60 × 75 mm, Kabeleinführung M20</li><li>Gehäuse aus schlagzähem Polyamid PA6</li></ul>';
+  h+='<button class="more" data-act="more">'+(S.more?"Weniger anzeigen":"Mehr anzeigen")+'</button>';
+ }
+ if(S.tab===1)h+='<table class="td"><tbody>'+SPECS.map(function(s){return '<tr><th scope="row">'+s[0]+'</th><td>'+s[1]+'</td></tr>'}).join("")+'</tbody></table><p class="sub">'+FIT+'</p>';
+ if(S.tab===2)h+='<div class="docs">'+DOCS.map(function(d){return '<div class="doc"><div>'+ic("file",24)+'<span><b>'+d[0]+'</b><small>'+d[1]+'</small></span></div><button class="btn sec sm" data-doc="'+esc(d[0])+'">Herunterladen '+ic("down",16)+'</button></div>'}).join("")+'</div>';
+ if(S.tab===3)h+='<div class="docs">'+["LUM-4165-6S","LUM-4116-6K"].map(function(k){var q=BY[k];return '<div class="doc"><div>'+pic(q)+'<span><b>'+esc(q.name)+'</b><small>Art.-Nr. '+q.sku+' · '+money(q.price)+'</small></span></div><button class="btn sec sm" data-add="'+q.sku+'">In den Warenkorb</button></div>'}).join("")+'</div><p class="sub">Passendes Zubehör zu CEE-Wandsteckdosen 16 A. Beispieldaten.</p>';
+ if(S.tab===4)h+='<p class="p">Standardversand per DHL, Express bis morgen per DPD oder Abholung im Lumetra-Werkslager. Rückgabe innerhalb von 30 Tagen, der Rückversand ist kostenlos. Verbindlich sind die Bedingungen in den AGB.</p>';
+ if(S.tab===5)h+='<p class="p">Für diesen Artikel liegen noch keine Bewertungen vor.</p>';
+ return h
+}
+function cv(t,m,s,o){
+ if(t==="warn"){var tip="Unterschied zu LUM-4165-6W: "+o+" → "+m+(s?". "+s:"");return '<div class="cv wn"><span class="tip" tabindex="0" data-tip="'+esc(tip)+'">'+ic("warning",20)+'</span><div>'+m+'</div></div>'}
+ return '<div class="cv nw"><div>'+m+'</div></div>'
+}
+function vOld(){
+ var E=BY["LUM-4165-6W-EVO"],H=BY["LUM-4165-6W-HD"],T=BY["LUM-SET-4165-IP67"];
+ var AVL=["ok","Auf Lager"];
+ var rows=[
+  ["Nennspannung",1,"400 V",["ok","400 V"],["ok","400 V"],["ok","400 V"],1],
+  ["Nennstrom",1,"16 A",["ok","16 A"],["ok","16 A"],["ok","16 A"],1],
+  ["Polzahl / Lage",1,"5-polig / 6h",["ok","5-polig / 6h"],["ok","5-polig / 6h"],["ok","5-polig / 6h"],1],
+  ["Schutzart",0,"IP44",["warn","IP67","Upgrade: wasserdicht"],["warn","IP66","Upgrade: strahlwassergeschützt"],["warn","IP67","Upgrade: wasserdicht"],0],
+  ["Bohrlochabstand",0,"60×75 mm",["ok","60×75 mm"],["warn","70×85 mm","Neue Bohrung nötig"],["ok","60×75 mm"],0],
+  ["Kabeleinführung",0,"M20",["warn","M25","Verschraubung anpassen"],["warn","M25","Verschraubung anpassen"],["warn","M25","Verschraubung anpassen"],0],
+  ["Gehäusematerial",0,"Polyamid PA6",["ok","Polyamid PA6"],["warn","Aluminium-Druckguss","Anderes Material"],["ok","Polyamid PA6"],0],
+  ["Lieferumfang",0,"Wandsteckdose",["ok","Wandsteckdose"],["ok","Wandsteckdose"],["warn","Wandsteckdose + Stecker","Komplett-Set"],0],
+  ["Verfügbarkeit",0,'Nicht mehr lieferbar',AVL,AVL,AVL,1]
+ ];
+ var cell=function(c,cls,o){return '<td class="'+(cls||"")+'">'+cv(c[0],c[1],c[2],o)+'</td>'};
+ var hd=function(cls,pill,img,sku,ds,sp){var lk=cls==="orig-h"?"":' data-p="'+sku+'"';return '<th scope="col" class="'+cls+'">'+(cls==="rec"?'<span class="pill rc flt">'+ic("shield",16)+'Unsere Empfehlung</span>':'')+'<div class="ph">'+(cls==="rec"?'<span class="pill" style="visibility:hidden">·</span>':pill)+'<img'+lk+' src="img/'+img+'.jpg" alt="">'+(lk?'<button class="nm lk"'+lk+'>'+sku+'</button>':'<span class="nm">'+sku+'</span>')+'<span class="ds">'+ds+'</span><span class="sp2">'+sp+'</span></div></th>'};
+ var th='<tr><th class="lh" scope="col"><span class="vh">Merkmal</span></th>'+
+  hd("orig-h",'<span class="pill wn">Ihr Produkt</span>',"socket","LUM-4165-6W","CEE-Wandsteckdose","16 A · 5-polig · 400 V · IP44")+
+  hd("rec","","socket","LUM-4165-6W-EVO","CEE-Wandsteckdose","16 A · 5-polig · 400 V · IP67")+
+  hd("",'<span class="pill">Metallgehäuse</span>',"metal","LUM-4165-6W-HD","CEE-Wandsteckdose, Metall","16 A · 5-polig · 400 V · IP66")+
+  hd("",'<span class="pill">Komplett-Set</span>',"set","LUM-SET-4165-IP67","Wandsteckdose + Stecker","16 A · 5-polig · 400 V · IP67")+'</tr>';
+ var body=rows.map(function(r){
+  return '<tr class="'+(r[6]?"same":"")+'"><th scope="row" class="rl">'+r[0]+(r[1]?'<span class="lk" title="Muss identisch sein">'+ic("lock",16)+'</span>':'')+'</th><td class="orig">'+r[2]+'</td>'+cell(r[3],"rec",r[2])+cell(r[4],"",r[2])+cell(r[5],"",r[2])+'</tr>'
+ }).join("");
+ var act='<tr class="act"><th scope="row" class="rl">Preis<small>'+mwst()+'</small></th><td class="orig">–</td>'+
+  [[E,"rec",1],[H,"",0],[T,"",0]].map(function(a){var p=a[0];return '<td class="'+a[1]+'"><div class="pr">'+money(p.price)+'<small>/ Stk.</small></div><button class="lnk" data-p="'+p.sku+'">Zum Produkt '+ic("right",16)+'</button></td>'}).join("")+'</tr>';
+ var thumbs=[0,1,2].map(function(i){return '<button data-img="'+i+'" aria-pressed="'+(S.img===i)+'" aria-label="Bild '+(i+1)+'">'+(i===2?drawing():gimg(i?"set":"socket"))+'</button>'}).join("");
+ var tabs=TABS.map(function(t,i){return '<button role="tab" data-tab="'+i+'" aria-selected="'+(S.tab===i)+'">'+t+'</button>'}).join("");
+ var chev=ic("chev",16,"transform:rotate(-90deg)");
+ return '<div class="wrap sf"><nav class="crumb" aria-label="Brotkrumen"><a href="#kategorie" data-cat="all">Sortiment</a>'+chev+'<a href="#kategorie" data-cat="all">CEE-Steckdosen</a>'+chev+'<a href="#kategorie" data-cat="Wandsteckdose">Wandsteckdosen</a>'+chev+'<b>LUM-4165-6W</b></nav>'+
+ '<section class="hero" aria-labelledby="pt"><div><figure class="fig">'+(S.img===2?drawing():gimg(S.img?"set":"socket"))+'</figure><div class="thumbs">'+thumbs+'</div></div>'+
+ '<div class="info"><h1 id="pt">CEE-Wandsteckdose 16A, 5-polig, 400V, 6h, IP44</h1><p class="props"><span class="an"><b>Artikel-Nr.:</b> LUM-4165-6W</span></p>'+
+ '<div class="price">19,90 €</div><p class="pn1">Letzter Listenpreis · Preise '+mwst()+' und Versandkosten</p>'+
+ '<hr class="dv"><div class="buy"><div class="qty" aria-hidden="true"><span>−</span><span>1</span><span>+</span></div><button class="btn off" disabled aria-disabled="true" title="Dieser Artikel ist nicht mehr bestellbar">In den Warenkorb</button>'+
+ '<button class="heart" data-act="wishitem" aria-pressed="'+S.wish+'" aria-label="Artikel merken">'+ic("heart",24,S.wish?"fill:currentColor":"")+'</button></div>'+
+ '<div class="st" role="status"><span class="halo" aria-hidden="true"><i></i></span><span>Nicht mehr lieferbar – Produktion eingestellt</span></div>'+
+ '<div class="st-l"><button class="lnk" data-scroll="vergleich">Kompatible Alternativen ansehen '+ic("down",16)+'</button></div>'+
+ '<hr class="dv"><div class="ki"><p>Sie wissen nicht, welches Produkt passt?</p><button class="btn sec" data-act="ki">'+ic("sparkle",22)+'KI-Beratung starten</button></div></div></section>'+
+ '<section class="blk" aria-label="Produktinformationen"><div class="tabs"><div class="tl" role="tablist">'+tabs+'</div></div><div class="tp" role="tabpanel">'+tabPanel()+'</div></section>'+
+ '<section class="blk" id="vergleich" aria-labelledby="vh"><div class="bh"><h2 id="vh">Kompatible Alternativen im Vergleich</h2><label class="sw"><input type="checkbox" id="diffonly"'+(S.diffOnly?" checked":"")+'><i></i>Nur Unterschiede hervorheben</label></div>'+
+ '<div class="xs"><table class="diff'+(S.diffOnly?" only":"")+'" id="dt"><caption class="vh">Vergleich der technischen Daten</caption><thead>'+th+'</thead><tbody>'+body+act+'</tbody></table></div>'+
+ '<div class="fine"><p><strong>Was sich ändert:</strong> höhere Schutzart (IP66/IP67) und Kabeleinführung M25 statt M20; beim Modell HD zusätzlich Metallgehäuse und anderes Bohrbild. Spannung, Strom und Polbild stimmen überein.</p><p>'+FIT+'</p></div></section>'+
+ simil(["LUM-4264-6W","LUM-4065-3W","LUM-4132-6A","LUM-4232-6A","LUM-4116-6K","LUM-4165-6S"],"Ähnliche Produkte aus der Kategorie CEE-Steckdosen","sh2")+simil(together("LUM-4165-6W"),"Häufig zusammen gekauft","sh3")+'</div>'
+}
+
+function PR(p){return p.props||[p.amp+" A",p.poles+"-polig",p.volt+" V","IP"+p.ip]}
+function avText(q){return q.av===2?"Nicht mehr lieferbar":q.av?"Verfügbar in 3 Werktagen":"Sofort verfügbar"}
+function pcard(q,sk){return '<a class="sc'+(sk?" tl":"")+'" href="#produkt" data-p="'+q.sku+'"><div class="si">'+pic(q)+'</div><b>'+esc(q.name)+'</b>'+(sk?'<span class="sk">Art.-Nr. '+q.sku+'</span>':'')+'<span class="av'+(q.av?" w":"")+'"><i class="dot"></i>'+avText(q)+'</span><span class="sp3">'+money(q.price)+'<small>zzgl. MwSt.</small></span></a>'}
+var TOG_POOL=["LUM-4165-6S","LUM-KB-10","LUM-KV-M25","LUM-WK-16","LUM-4116-6K","LUM-VT-1632","LUM-KB-25","LUM-4132-6A"];
+function together(sku){
+ var l=TOG_POOL.filter(function(k){return k!==sku});
+ var off=sku.split("").reduce(function(a,c){return a+c.charCodeAt(0)},0)%3;
+ l=l.slice(off).concat(l.slice(0,off));
+ return l.slice(0,6)
+}
+function simil(list,title,id){
+ return '<section class="sim" aria-labelledby="'+id+'"><div class="bh"><h2 id="'+id+'">'+title+'</h2><div class="arr"><button data-act="sl" aria-label="Zurück">'+ic("right",20,"transform:rotate(180deg)")+'</button><button data-act="sr" aria-label="Weiter">'+ic("right",20)+'</button></div></div><div class="simg">'+list.map(function(k){return pcard(BY[k])}).join("")+'</div></section>'
+}
+function itemTab(p){
+ var h='<h2>'+TABS[S.tab]+'</h2>';
+ if(S.tab===0)h+='<p class="p">'+(p.desc?esc(p.desc):esc(p.name)+' für die feste Installation in Produktion, Werkstatt und Lager. Robuste Bauweise nach IEC 60309, Schraubklemmen mit Zugentlastung.')+'</p><p class="p">Prüfen Sie vor dem Kauf Einbaumaße und elektrische Anforderungen anhand der Herstellerangaben.</p>';
+ if(S.tab===1)h+='<table class="td"><tbody>'+(p.specs||[["Typ",p.type],["Nennspannung",p.volt+" V"],["Nennstrom",p.amp+" A"],["Polzahl",p.poles+"-polig"],["Schutzart","IP"+p.ip],["Norm","IEC 60309-1 / -2"]]).map(function(s){return '<tr><th scope="row">'+s[0]+'</th><td>'+s[1]+'</td></tr>'}).join("")+'</tbody></table>';
+ if(S.tab===2)h+='<div class="docs"><div class="doc"><div>'+ic("file",24)+'<span><b>Datenblatt_'+p.sku+'.pdf</b><small>PDF · 224 KB</small></span></div><button class="btn sec sm" data-doc="Datenblatt_'+p.sku+'.pdf">Herunterladen '+ic("down",16)+'</button></div></div>';
+ if(S.tab===3)h+='<p class="p">Passendes Zubehör (Stecker, Kupplungen, Verschraubungen) finden Sie unter „Ähnliche Produkte“ weiter unten.</p>';
+ if(S.tab===4)h+='<p class="p">Standardversand per DHL, Express bis morgen per DPD oder Abholung im Lumetra-Werkslager. Rückgabe innerhalb von 30 Tagen, der Rückversand ist kostenlos.</p>';
+ if(S.tab===5)h+='<p class="p">Für diesen Artikel liegen noch keine Bewertungen vor.</p>';
+ return h
+}
+function vItem(p){
+ var base=IMG[p.sku]||"socket";
+ var gal=p.acc?[base]:[base,base==="set"?"socket":"set","draw"];
+ var main=S.img===2?drawing():gimg(gal[S.img]);
+ var thumbs=gal.map(function(n,i){return '<button data-img="'+i+'" aria-pressed="'+(S.img===i)+'" aria-label="Bild '+(i+1)+'">'+(n==="draw"?drawing():gimg(n))+'</button>'}).join("");
+ var tabs=TABS.map(function(t,i){return '<button role="tab" data-tab="'+i+'" aria-selected="'+(S.tab===i)+'">'+t+'</button>'}).join("");
+ var chev=ic("chev",16,"transform:rotate(-90deg)");
+ var st=p.av?"Verfügbar in 3 Werktagen":"Sofort verfügbar, Lieferzeit: 1 Tag";
+ 
+ return '<div class="wrap sf"><nav class="crumb" aria-label="Brotkrumen"><a href="#kategorie" data-cat="all">Sortiment</a>'+chev+'<a href="#kategorie" data-cat="all">CEE-Steckdosen</a>'+chev+(p.acc?'<b>Zubehör</b>':'<a href="#kategorie" data-cat="'+p.type+'">'+plural(p.type)+'</a>')+chev+'<b>'+p.sku+'</b></nav>'+
+ '<section class="hero" aria-labelledby="pt"><div><figure class="fig">'+main+'</figure>'+(gal.length>1?'<div class="thumbs">'+thumbs+'</div>':'')+'</div>'+
+ '<div class="info"><h1 id="pt">'+esc(p.name)+'</h1><p class="props"><span class="an"><b>Artikel-Nr.:</b> '+p.sku+'</span>'+'</p>'+
+ '<div class="price">'+money(p.price)+'</div><p class="pn1">Preise '+mwst()+' und Versandkosten</p>'+
+ '<hr class="dv"><div class="buy"><div class="qty act"><button data-pq="-1" aria-label="Menge verringern"'+(S.qty<2?" disabled":"")+'>−</button><span>'+S.qty+'</span><button data-pq="1" aria-label="Menge erhöhen">+</button></div><button class="btn" data-add="'+p.sku+'" data-qty="'+S.qty+'">In den Warenkorb</button>'+
+ '<button class="heart" data-act="wishitem" aria-pressed="'+S.wish+'" aria-label="Artikel merken">'+ic("heart",24,S.wish?"fill:currentColor":"")+'</button></div>'+
+ '<div class="st ok" role="status"><span class="halo" aria-hidden="true"><i></i></span><span>'+st+'</span></div>'+
+ '<hr class="dv"><div class="ki"><p>Sie wissen nicht, welches Produkt passt?</p><button class="btn sec" data-act="ki">'+ic("sparkle",22)+'KI-Beratung starten</button></div></div></section>'+
+ '<section class="blk" aria-label="Produktinformationen"><div class="tabs"><div class="tl" role="tablist">'+tabs+'</div></div><div class="tp" role="tabpanel">'+itemTab(p)+'</div></section>'+
+ (p.acc?'':simil(CAT.filter(function(q){return q.sku!==p.sku&&q.type===p.type}).concat(CAT.filter(function(q){return q.sku!==p.sku&&q.type!==p.type})).slice(0,6).map(function(q){return q.sku}),"Ähnliche Produkte aus der Kategorie CEE-Steckdosen","sh2"))+simil(together(p.sku),"Häufig zusammen gekauft","sh3")+'</div>'
+}
+function vProdukt(){return S.sku==="LUM-4165-6W"?vOld():vItem(BY[S.sku])}
+
+/* ---------- View: Präsentation ---------- */
+var PS=0;
+var SLIDES=[
+`<div class="sl"><p class="s-eb">1 · Problem</p><h2>Kunden finden bei Lumetra nur etwas, wenn sie die Artikelnummer kennen</h2><div class="s-row"><div class="s-card soft" style="transform:translate(0,51px)"><h3>Michael, Elektriker</h3><p>Seine Steckdose ist durchgeschmort. Er googelt die Artikelnummer und liest: „nicht mehr lieferbar“. Einen Nachfolger findet er nicht, auch nicht über die Nummer eines anderen Herstellers.</p></div><img src="img/michael.png" alt="Michael, Elektriker mit Helm und Warnweste, lächelnd vor einem Schaltschrank" width="420" height="460" style="flex:0 0 auto;width:420px;height:460px;object-fit:cover;border-radius:36px;transform:translate(0,51px)"></div><p style="font-weight:650;width:1012px;position:absolute;left:186px;top:810px">Steht eine Maschine still, ruft der Kunde den Innendienst an oder kauft woanders.</p></div>`,
+`<div class="sl"><p class="s-eb">2 · Lösung</p><h2>Der Kunde landet auf der Produktseite und findet dort selbst den Ersatz</h2><div class="s-row"><div class="s-card" style="transform:translate(0,7px)"><div class="s-num">1</div><h3>Google-Einstieg</h3><p>Michael sucht die Artikelnummer und landet direkt auf der Produktseite.</p></div><div class="s-card" style="transform:translate(0,7px)"><div class="s-num">2</div><h3>Klarer Status</h3><p>„Nicht mehr lieferbar“ plus Link zu kompatiblen Alternativen statt Sackgasse.</p></div><div class="s-card" style="transform:translate(0,7px)"><div class="s-num">3</div><h3>Vergleich mit Empfehlung</h3><p>Nur Unterschiede sichtbar: Was bleibt gleich, was ändert sich.</p></div><div class="s-card" style="transform:translate(0,7px)"><div class="s-num">4</div><h3>In den Warenkorb</h3><p>Ersatz mit Prüfhinweis bestellen, ohne den Innendienst.</p></div></div><div class="s-card soft" style="margin-top:40px;flex-direction:row;align-items:center;gap:32px"><span class="s-pill">Kein Treffer?</span><p>Die Suche zeigt nie eine leere Seite: nächstliegende Artikel, Filter-Chips und KI-Beratung führen weiter.</p></div></div>`,
+`<div class="sl" style="background:#F3F3F3"><p class="s-eb">3 · Entscheidung</p><h2>Phase 2: Ersatzfinder im Live-Shop</h2><div class="s-row"><div class="s-card" style="background:#fff;transform:translate(0,59px)"><div class="s-num">1</div><h3>Pilot freigeben</h3><p>Produktseite mit Status, Alternativen und Vergleich für eingestellte Artikel im Shop umsetzen.</p></div><div class="s-card" style="background:#fff;transform:translate(0,59px)"><div class="s-num">2</div><h3>Daten bereitstellen</h3><p>Nachfolger und Kompatibilität je eingestelltem Artikel pflegen, dazu Nummern anderer Hersteller zuordnen.</p></div><div class="s-card" style="background:#fff;transform:translate(0,59px)"><div class="s-num">3</div><h3>Andere Probleme danach</h3><p>Suche für Kunden ohne Artikelnummer (Sarah) als nächste Phase planen.</p></div></div><p style="font-weight:650;width:1205px;position:absolute;left:357px;top:790px">Erfolg messen wir daran, wie viele Kunden ohne Innendienst zum Ersatz kommen.</p></div>`
+];
+function vPres(){
+ return '<div class="pres"><div class="pstage"><div class="pslide" id="pslide">'+SLIDES[PS]+'</div></div><div class="pctl"><button data-ps="prev" aria-label="Zurück"'+(PS===0?' disabled':'')+'>'+ic("right",20,"transform:rotate(180deg)")+'</button><span>'+(PS+1)+' / '+SLIDES.length+'</span><button data-ps="next" aria-label="Weiter"'+(PS===SLIDES.length-1?' disabled':'')+'>'+ic("right",20)+'</button></div></div>'
+}
+function fit(){
+ var st=$(".pstage"),sl=$("#pslide");if(!st||!sl)return;
+ var s=Math.min(st.clientWidth/1920,st.clientHeight/1080)*0.96;
+ sl.style.transform="translate(-50%,-50%) scale("+s+")"
+}
+function psGo(d){
+ PS=Math.max(0,Math.min(SLIDES.length-1,PS+(d==="next"?1:-1)));render(true)
+}
+window.addEventListener("resize",function(){if(S.view==="praesentation")fit()});
+
+/* ---------- View 3: Suche ---------- */
+function parse(t){
+ t=t.toLowerCase();var c={};
+ if(/wand/.test(t))c.wand=1;
+ if(/anbau|aufbau/.test(t))c.anbau=1;
+ if(/kupplung/.test(t))c.kupplung=1;
+ if(/nass|feucht|wasser|ip ?6\d|außen|aussen|draußen|draussen|spritz/.test(t))c.ip67=1;
+ if(/(^|[^\d])32 ?a/.test(t))c.a32=1;
+ if(/(^|[^\d])16 ?a/.test(t))c.a16=1;
+ return c;
+}
+function score(p,q){
+ var s=(p.amp===16?3:0)+(p.poles===5?2:0)+(p.volt===400?2:0)+(p.type==="Wandsteckdose"?2:0)+(p.ip>=65?1:0)+(p.compat?2:0);
+ q.toLowerCase().split(/[\s,;]+/).forEach(function(w){if(w.length>=3&&(p.sku+" "+p.name+" "+p.type).toLowerCase().indexOf(w)>-1)s+=4});
+ return s
+}
+function results(){
+ var c=S.chips,any=Object.keys(c).some(function(k){return c[k]});
+ var ranked=CAT.slice().sort(function(a,b){return score(b,S.q)-score(a,S.q)});
+ if(!any)return {list:ranked.slice(0,4),fb:false};
+ var f=ranked.filter(function(p){
+  var t=[];if(c.wand)t.push("Wandsteckdose");if(c.anbau)t.push("Anbaudose");if(c.kupplung)t.push("Kupplung");
+  if(t.length&&t.indexOf(p.type)<0)return false;
+  var a=[];if(c.a16)a.push(16);if(c.a32)a.push(32);
+  if(a.length&&a.indexOf(p.amp)<0)return false;
+  if(c.ip67&&p.ip<66)return false;
+  return true});
+ if(!f.length)return {list:ranked.slice(0,4),fb:true};
+ return {list:f,fb:false}
+}
+function prompt(){
+ var q=S.q.trim();
+ var known=/steck|dose|kupp|wand|anbau|cee|volt|ampere|nass|feucht|ip\d|lumetra|set|halle/i.test(q);
+ if(q.length<3||(!/\d/.test(q)&&!known))return "Nicht ganz eindeutig – beschreiben Sie kurz Ihren Einsatz oder wählen Sie eine Option:";
+ var hit=CAT.some(function(p){return p.sku.toLowerCase().indexOf(q.toLowerCase())>-1});
+ if(/\d/.test(q)&&!known&&!hit)return "Kein exakter Treffer für diese Nummer – welche Bauform oder Umgebung benötigen Sie?";
+ if(hit)return "Treffer zur Nummer gefunden – möchten Sie nach Bauform oder Umgebung eingrenzen?";
+ return "Ich habe passende Artikel gefunden – welche Bauform oder Umgebung benötigen Sie?"
+}
+function avh(p){return '<span class="av '+(p.av?"w":"")+'"><i class="dot"></i>'+AV[p.av]+'</span>'}
+function vSuche(){
+ var r=results(),L=r.list;
+ var chips=CHIPS.map(function(c){return '<button type="button" class="chip '+(S.chips[c[0]]?"on":"")+'" data-chip="'+c[0]+'" aria-pressed="'+!!S.chips[c[0]]+'">'+c[1]+'</button>'}).join("");
+ var anyChip=Object.keys(S.chips).some(function(k){return S.chips[k]});
+ var tpl=function(a,b,bg){return '<svg class="tpv" viewBox="0 0 56 40"><rect width="56" height="40" fill="'+bg+'"/><rect x="4" y="5" width="48" height="30" fill="#F1F5F9"/><text x="8" y="17" font-size="7" font-family="Google Sans Flex,sans-serif" fill="#17243b">'+a+'</text><text x="8" y="27" font-size="7" font-family="Google Sans Flex,sans-serif" fill="#17243b">'+b+'</text></svg>'};
+ var pop=S.photoOpen?'<div class="pop" role="dialog" aria-label="Typenschild-Foto"><h4>Typenschild-Foto hochladen</h4>'+
+  '<button class="opt" data-photo="a">'+tpl("400V 16A","3P+N+E IP44","#CBD5E1")+'<span>Beispielfoto A<small>Typenschild, 16 A, IP44</small></span></button>'+
+  '<button class="opt" data-photo="b">'+tpl("400V 32A","3P+N+E IP67","#94A3B8")+'<span>Beispielfoto B<small>Typenschild, 32 A, IP67</small></span></button>'+
+  '<label class="opt"><input type="file" id="file" accept="image/*" hidden>Eigenes Foto wählen …</label></div>':"";
+ var head='<div class="ph1"><h1 class="pt">Suchergebnisse für „'+esc(S.q)+'“</h1></div><div class="bar"><span class="count">Nächstliegende Treffer · '+L.length+'</span><div class="seg" role="group" aria-label="Ansicht"><button data-mode="tabelle" class="'+(S.mode==="tabelle"?"on":"")+'">Tabelle</button><button data-mode="kachel" class="'+(S.mode==="kachel"?"on":"")+'">Kachel</button></div></div>';
+ var ai='<div class="panel ai"><div class="aih"><span class="sp">'+ic("sparkle",22)+'</span><h2>'+prompt()+'</h2></div><div class="chips">'+chips+(anyChip?'<button type="button" class="chip clr" data-chip="clear">Filter zurücksetzen</button>':'')+'</div>'+
+  '<form class="aiin" id="aif"><div class="f"><input type="text" id="desc" aria-label="Einsatz beschreiben" placeholder="Oder beschreiben (z.B. &quot;400V rot für nasse Halle&quot;) / Typenschild-Foto hochladen" value="'+esc(S.desc)+'"><button type="button" class="phb" data-act="photo" aria-label="Typenschild-Foto hochladen" title="Typenschild-Foto">'+ic("camera",22)+'</button></div><button class="btn" type="submit">Auswerten</button></form>'+
+  (S.note?'<div class="note">'+S.note+'</div>':'')+pop+'</div>';
+ var fb=r.fb?'<div class="fallback">Keine Artikel für diese Filterkombination – hier die nächstliegenden Alternativen.</div>':'';
+ var out;
+ if(S.mode==="tabelle"){
+  out='<div class="panel xs"><table class="res"><thead><tr><th>Produkt &amp; Art.-Nr.</th><th>Bauform</th><th>Nennstrom</th><th>Polzahl</th><th>Nennspannung</th><th>Schutzart</th><th>Verfügbarkeit</th><th>Preis</th></tr></thead><tbody>'+
+  L.map(function(p){return '<tr><td><div class="pn"><button class="pnb" data-p="'+p.sku+'">'+pic(p)+'<div><b>'+esc(p.name)+'</b><span>'+p.sku+'</span></div></button></div></td><td class="n">'+p.type+'</td><td class="n">'+p.amp+' A</td><td class="n">'+p.poles+'-polig</td><td class="n">'+p.volt+' V</td><td class="n">IP'+p.ip+'</td><td>'+avh(p)+'</td><td class="n"><b>'+money(p.price)+'</b><div class="sku" style="font-size:14px;color:var(--c-mute)">'+mwst()+'</div></td></tr>'}).join("")+'</tbody></table></div>'
+ }else{
+  out='<div class="tiles">'+L.map(function(p){return pcard(p,1)}).join("")+'</div>'
+ }
+ return '<div class="wrap cat">'+head+ai+fb+out+'</div>'
+}
+
+/* ---------- Drawer ---------- */
+function drawer(){
+ var d=$("#drawer");
+ d.classList.toggle("on",S.cartOpen);$("#scrim").classList.toggle("on",S.cartOpen||S.ki.open);
+ d.setAttribute("aria-hidden",!S.cartOpen);
+ var xb='<button class="x" data-act="close" aria-label="Schließen">'+ic("close",22)+'</button>';
+ var head='<div class="dh"><h2>Warenkorb ('+cnt()+')</h2>'+xb+'</div>';
+ if(S.done){
+  d.innerHTML='<div class="dh"><h2>Bestellung</h2>'+xb+'</div><div class="db"><div class="done"><div class="ring">✓</div><h3>Vielen Dank für Ihre Bestellung</h3><p>Bestellnummer <b class="num">LUM-B-261216-0417</b></p><p>Auftragsbestätigung geht an Ihre hinterlegte Adresse.</p><p>Lieferung voraussichtlich morgen.</p><p style="margin-top:20px"><button class="btn" data-act="again">Weiter einkaufen '+ic("right",16)+'</button></p><p style="margin-top:14px;font-size:13px">Demo-Warenkorb · Keine echte Bestellung</p></div></div>';return
+ }
+ if(!S.cart.length){d.innerHTML=head+'<div class="db"><div class="empty">Ihr Warenkorb ist leer.</div></div>';return}
+ var sum=0;
+ var items=S.cart.map(function(i){var p=BY[i.sku];sum+=p.price*i.qty;
+  return '<div class="it"><div class="t"><div><b>'+esc(p.name)+'</b><span>Art.-Nr. '+p.sku+'</span></div><div class="pp">'+money(p.price*i.qty)+'</div></div>'+
+  '<div class="dl">'+ic("truck",16)+AVT[p.av]+' · '+money(p.price)+' je Stück</div>'+
+  '<div class="bt"><div class="step"><button data-q="-1" data-sku="'+p.sku+'" aria-label="Menge verringern">−</button><span>'+i.qty+'</span><button data-q="1" data-sku="'+p.sku+'" aria-label="Menge erhöhen">+</button></div><button class="rm" data-rm="'+p.sku+'">Entfernen</button></div></div>'}).join("");
+ d.innerHTML=head+'<div class="db">'+items+'</div><div class="df"><div class="sum"><span>Zwischensumme ('+mwst()+')</span><span>'+money(sum)+'</span></div><div class="sum"><span>Versand</span><span>kostenfrei</span></div><div class="sum tot"><span>Gesamt</span><span>'+money(sum)+'</span></div><button class="btn full" data-act="checkout">Zur Kasse gehen '+ic("right",16)+'</button></div>'
+}
+
+/* ---------- KI-Beratung ---------- */
+var KIQ=["Alternativen zeigen","Unterschied zur EVO","Passt das für nasse Räume?","Muss ich neu bohren?","Was kostet die Alternative?"];
+var KIQ2=["Passt das für nasse Räume?","Welches Zubehör brauche ich dazu?","Ähnliche Produkte zeigen","Was kostet das?"];
+function kiOld(){return S.sku==="LUM-4165-6W"}
+function kiHello(){var p=BY[S.sku];return kiOld()?"Hallo! Ich helfe Ihnen bei LUM-4165-6W. Der Artikel ist nicht mehr lieferbar – ich kann Alternativen zeigen, Unterschiede erklären oder prüfen, was für Ihren Einsatz passt.":"Hallo! Ich helfe Ihnen bei "+p.sku+". Fragen Sie mich zu Schutzart, Einsatz, passendem Zubehör oder ähnlichen Produkten."}
+function kiAnswerItem(q){
+ q=q.toLowerCase();var p=BY[S.sku];
+ if(/preis|kost|teuer|günstig|guenstig/.test(q))return {t:"Der Artikel kostet "+money(p.price)+" zzgl. MwSt. "+(p.av?"Er ist in 3 Werktagen verfügbar.":"Er ist sofort verfügbar, die Lieferzeit beträgt 1 Tag.")};
+ if(/nass|feucht|wasser|außen|aussen|ip ?\d|halle|spritz/.test(q)){var ip=p.ip;return {t:!ip?"Dieser Artikel hat keine eigene Schutzart. Für Nässe sollten Sie ihn mit IP67-Komponenten kombinieren.":ip>=67?"Ja. IP"+ip+" bedeutet wasserdicht, auch zeitweiliges Untertauchen ist erlaubt. Geeignet für Außenbereich und Feuchträume.":ip>=65?"Ja, bedingt. IP"+ip+" hält starkes Strahlwasser aus. Für Dauernässe empfehle ich IP67.":"Nur bedingt. IP"+ip+" schützt gegen Spritzwasser. Für Außenbereich und Feuchträume empfehle ich IP67.",cards:ip&&ip<67?["LUM-4165-6W-EVO","LUM-4116-6K"]:undefined}}
+ if(/zubehör|zubehoer|dazu|kabel|stecker|verschraub|brauche/.test(q))return {t:"Zu diesem Artikel werden häufig diese Produkte mitbestellt. Passendes Kabel und Stecker gehören meistens dazu.",cards:together(p.sku).slice(0,3)};
+ if(/alternativ|ähnlich|aehnlich|zeig|ersatz|empfehl/.test(q))return {t:"Das sind ähnliche Produkte aus derselben Kategorie.",cards:CAT.filter(function(x){return x.sku!==p.sku}).slice(0,3).map(function(x){return x.sku})};
+ return {t:"Dazu kann ich Ihnen bei diesem Artikel Schutzart, Einsatzbereich, Zubehör, ähnliche Produkte oder den Preis erklären. Wählen Sie unten eine Frage oder beschreiben Sie Ihren Einsatz."}
+}
+function kiAnswer(q){
+ if(!kiOld())return kiAnswerItem(q);
+ q=q.toLowerCase();
+ if(/bohr|montage|einbau|maß|loch/.test(q))return {t:"Das Bohrbild von 60 × 75 mm ist bei der EVO und beim Komplett-Set identisch, Sie müssen nicht neu bohren. Beim Metallgehäuse HD ist es 70 × 85 mm. Dort ist eine neue Bohrung nötig.",cards:["LUM-4165-6W-EVO","LUM-SET-4165-IP67"]};
+ if(/nass|feucht|wasser|außen|aussen|ip ?\d|halle|spritz/.test(q))return {t:"Für Nässe empfehle ich die EVO mit IP67 (wasserdicht). Das Metallgehäuse HD hat IP66 und hält starkes Strahlwasser aus. Ihr Original hat nur IP44, also Spritzwasserschutz.",cards:["LUM-4165-6W-EVO","LUM-4165-6W-HD"]};
+ if(/preis|kost|teuer|günstig|guenstig/.test(q))return {t:"Die günstigste Alternative ist die EVO für 24,90 € netto. Das Komplett-Set mit Stecker kostet 38,90 €, das Metallgehäuse HD 42,50 €.",cards:["LUM-4165-6W-EVO","LUM-SET-4165-IP67","LUM-4165-6W-HD"]};
+ if(/unterschied|evo|vergleich|ändert|aendert/.test(q))return {t:"Die EVO hat dieselbe Elektrik (400 V, 16 A, 5-polig, 6h). Anders sind die Schutzart (IP67 statt IP44) und die Kabeleinführung (M25 statt M20). Dafür muss die Verschraubung angepasst werden.",cards:["LUM-4165-6W-EVO"],link:1};
+ if(/alternativ|zeig|ersatz|nachfolger|passt|empfehl/.test(q))return {t:"Für LUM-4165-6W gibt es drei technisch passende Alternativen. Die EVO liegt am nächsten und ist sofort lieferbar.",cards:["LUM-4165-6W-EVO","LUM-4165-6W-HD","LUM-SET-4165-IP67"],link:1};
+ return {t:"Dazu kann ich Ihnen bei diesem Artikel Alternativen, Unterschiede, Schutzart, Bohrbild oder Preise erklären. Wählen Sie unten eine Frage oder beschreiben Sie Ihren Einsatz."}
+}
+function chat(){
+ var c=$("#chat");if(!c)return;
+ c.classList.toggle("on",S.ki.open);c.setAttribute("aria-hidden",!S.ki.open);
+ $("#scrim").classList.toggle("on",S.cartOpen||S.ki.open);
+ if(!S.ki.open)return;
+ var msgs=S.ki.msgs.map(function(m){
+  var h='<div class="kb '+m.r+'">'+esc(m.t)+'</div>';
+  if(m.cards)h+='<div class="kc">'+m.cards.map(function(k){var p=BY[k];return '<div class="kcard">'+pic(p)+'<div><button class="kn" data-p="'+p.sku+'">'+p.sku+'</button>'+esc(p.name)+' · '+money(p.price)+'</div><button class="btn" data-add="'+p.sku+'">In den Warenkorb</button></div>'}).join("")+'</div>';
+  if(m.link)h+='<button class="lnk" data-act="kicmp">Zum Vergleich '+ic("down",16)+'</button>';
+  return h}).join("");
+ c.innerHTML='<div class="kh"><h2>'+ic("sparkle",24)+'<span>KI-Beratung<small>zu '+S.sku+'</small></span></h2><button class="x" data-act="kiclose" aria-label="Schließen">'+ic("close",22)+'</button></div>'+
+ '<div class="kctx">'+pic(kiOld()?OLD:BY[S.sku])+(kiOld()?OLD.name+' – nicht mehr lieferbar':esc(BY[S.sku].name))+'</div>'+
+ '<div class="kmsgs" id="kmsgs">'+msgs+'</div>'+
+ '<div class="kq">'+(kiOld()?KIQ:KIQ2).map(function(q){return '<button data-kq="'+esc(q)+'">'+q+'</button>'}).join("")+'</div>'+
+ '<form class="kf" id="kif"><input id="kin" type="text" aria-label="Frage stellen" placeholder="Frage zu diesem Artikel stellen..." autocomplete="off"><button type="submit" aria-label="Senden">'+ic("right",22)+'</button></form>';
+ var m=$("#kmsgs");m.scrollTop=m.scrollHeight
+}
+function kiSend(q){
+ q=q.trim();if(!q)return;
+ S.ki.msgs.push({r:"me",t:q});chat();
+ setTimeout(function(){var a=kiAnswer(q);S.ki.msgs.push({r:"ai",t:a.t,cards:a.cards,link:a.link});chat();var i=$("#kin");if(i)i.focus()},450)
+}
+var kiEl=document.createElement("aside");kiEl.id="chat";kiEl.setAttribute("aria-label","KI-Beratung");document.body.appendChild(kiEl);
+
+/* ---------- Kategorie ---------- */
+function plural(t){return {Wandsteckdose:"Wandsteckdosen",Anbaudose:"Anbaudosen",Kupplung:"Kupplungen",Stecker:"Stecker"}[t]||t}
+function vKat(){
+ var all=S.kat==="all",title=all?"CEE-Steckdosen":plural(S.kat);
+ var L=CAT.filter(function(p){return all||p.type===S.kat});
+ var chev=ic("chev",16,"transform:rotate(-90deg)");
+ var old=(all||S.kat==="Wandsteckdose")?pcard(OLD,1):'';
+ var cards=old+L.map(function(p){return pcard(p,1)}).join("");
+ var n=L.length+(old?1:0);
+ return '<div class="wrap cat"><nav class="crumb" aria-label="Brotkrumen"><a href="#kategorie" data-cat="all">Sortiment</a>'+chev+'<a href="#kategorie" data-cat="all">CEE-Steckdosen</a>'+(all?'':chev+'<b>'+title+'</b>')+'</nav><div class="ph1"><h1 class="pt">'+title+'</h1></div><div class="bar"><span class="count">'+n+' Produkte</span></div><div class="tiles">'+cards+'</div></div>'
+}
+
+/* ---------- Render ---------- */
+function render(keep){
+ var y=window.scrollY,h="";
+ if(S.view==="google")h=vGoogle();else if(S.view==="praesentation")h=vPres();
+ else h=header()+(S.view==="produkt"?vProdukt():S.view==="kat"?vKat():vSuche())+footer();
+ $("#app").innerHTML=h;
+ if(S.view==="praesentation")fit();
+ document.querySelectorAll("#demo button").forEach(function(b){b.classList.toggle("on",b.dataset.go===S.view);b.setAttribute("aria-selected",b.dataset.go===S.view)});
+ drawer();
+ window.scrollTo(0,keep?y:0)
+}
+function go(v){
+ S.view=v;S.photoOpen=false;if(v==="produkt")S.sku="LUM-4165-6W";
+ if(v==="suche"&&!S.q){S.q="Mennekes 1403";S.chips={};S.note=""}
+ if(location.hash!=="#"+v)history.replaceState(null,"","#"+v);
+ render(false)
+}
+function runSearch(q){
+ S.q=q.trim()||"…";S.chips=parse(q);S.desc="";S.note="";S.photoOpen=false;S.view="suche";
+ history.replaceState(null,"","#suche");render(false)
+}
+function add(sku,n){n=n||1;
+ var f=S.cart.filter(function(i){return i.sku===sku})[0];
+ if(f)f.qty+=n;else S.cart.push({sku:sku,qty:n});
+ S.cartOpen=true;S.ki.open=false;S.done=false;render(true);chat()
+}
+function applyPhoto(kind){
+ S.chips=kind==="b"?{a32:1,ip67:1}:{a16:1};
+ S.note=kind==="b"?"Typenschild erkannt: 400 V · 32 A · 5-polig · IP67 – Filter angewendet.":"Typenschild erkannt: 400 V · 16 A · 5-polig · IP44 – Filter angewendet.";
+ S.photoOpen=false;render(true)
+}
+
+/* ---------- Events ---------- */
+document.addEventListener("click",function(e){
+ var t=e.target.closest("[data-go],[data-add],[data-chip],[data-mode],[data-act],[data-q],[data-rm],[data-img],[data-photo],[data-doc],[data-scroll],[data-tab],[data-nav],[data-kq],[data-p],[data-pq],[data-cat],[data-ps]");
+ if(!t){var ch=false;if(S.photoOpen&&!e.target.closest(".pop")){S.photoOpen=false;ch=true}if(S.acct&&!e.target.closest(".acct")){S.acct=false;ch=true}if(ch)render(true);return}
+ var kn=S.acct&&!t.closest(".acct");if(kn)S.acct=false;
+ var d=t.dataset;
+ if(d.ps){psGo(d.ps)}
+ else if(d.go){e.preventDefault();go(d.go)}
+ else if(d.cat){e.preventDefault();S.kat=d.cat;S.view="kat";S.ki.open=false;S.cartOpen=false;history.replaceState(null,"","#kategorie");render(false);chat()}
+ else if(d.add)add(d.add,+d.qty||1);
+ else if(d.p){e.preventDefault();S.sku=d.p;S.qty=1;S.img=0;S.tab=0;S.more=false;S.ki.open=false;S.cartOpen=false;S.view="produkt";history.replaceState(null,"","#produkt");render(false);chat()}
+ else if(d.pq){S.qty=Math.max(1,S.qty+ +d.pq);render(true)}
+ else if(d.act==="sl"||d.act==="sr"){var sg=(e.target.closest(".sim")||document).querySelector(".simg");if(sg)sg.scrollBy({left:d.act==="sr"?560:-560,behavior:"smooth"})}
+ else if(d.chip){if(d.chip==="clear")S.chips={};else S.chips[d.chip]=!S.chips[d.chip];S.note="";S.desc=($("#desc")||{}).value||"";render(true)}
+ else if(d.mode){S.mode=d.mode;S.desc=($("#desc")||{}).value||"";render(true)}
+ else if(d.nav){S.acct=false;render(true);toast("Prototyp: „"+d.nav+"“ – Bereich nicht aktiv")}
+ else if(d.act==="acct"){S.acct=!S.acct;render(true)}
+ else if(d.act==="wish"||d.act==="wishitem"){S.wish=!S.wish;render(true);toast(S.wish?"Zum Merkzettel hinzugefügt":"Vom Merkzettel entfernt")}
+ else if(d.act==="ki"){if(S.ki.sku!==S.sku){S.ki.msgs=[];S.ki.sku=S.sku}if(!S.ki.msgs.length)S.ki.msgs.push({r:"ai",t:kiHello()});S.ki.open=true;S.cartOpen=false;drawer();chat()}
+ else if(d.act==="kiclose"){S.ki.open=false;chat()}
+ else if(d.act==="kicmp"){S.ki.open=false;chat();$("#vergleich").scrollIntoView({behavior:"smooth"})}
+ else if(d.kq)kiSend(d.kq)
+ else if(d.act==="more"){S.more=!S.more;render(true)}
+ else if(d.act==="cart"){S.cartOpen=true;S.done=false;drawer()}
+ else if(d.act==="close"){S.cartOpen=false;drawer()}
+ else if(d.act==="checkout"){S.done=true;S.cart=[];drawer();render(true)}
+ else if(d.act==="again"){S.done=false;S.cartOpen=false;render(true)}
+ else if(d.act==="photo"){S.desc=($("#desc")||{}).value||"";S.photoOpen=!S.photoOpen;render(true)}
+ else if(d.q){var it=S.cart.filter(function(i){return i.sku===d.sku})[0];it.qty=Math.max(1,it.qty+ +d.q);render(true)}
+ else if(d.rm){S.cart=S.cart.filter(function(i){return i.sku!==d.rm});render(true)}
+ else if(d.img){S.img=+d.img;render(true)}
+ else if(d.tab){S.tab=+d.tab;render(true)}
+ else if(d.photo)applyPhoto(d.photo);
+ else if(d.doc)toast("Prototyp: „"+d.doc+"“ – Download nicht aktiv");
+ else if(d.scroll){e.preventDefault();$("#"+d.scroll).scrollIntoView({behavior:"smooth"})}
+});
+document.addEventListener("submit",function(e){
+ e.preventDefault();
+ if(e.target.id==="hs")runSearch($("#hq").value);
+ if(e.target.id==="kif"){var ki=$("#kin");kiSend(ki.value);return}
+ if(e.target.id==="nl"){e.target.reset();toast("Prototyp: Newsletter-Anmeldung nicht aktiv")}
+ if(e.target.id==="aif"){
+  var v=$("#desc").value.trim();if(!v)return;
+  var c=parse(v);S.chips=c;S.desc=v;S.photoOpen=false;
+  var names=CHIPS.filter(function(x){return c[x[0]]}).map(function(x){return x[1]});
+  S.note=names.length?"Beschreibung ausgewertet – Filter: "+names.join(", ")+".":"Beschreibung erhalten – keine eindeutigen Merkmale erkannt, zeige nächstliegende Treffer.";
+  render(true)
+ }
+});
+document.addEventListener("change",function(e){
+ if(e.target.id==="diffonly"){S.diffOnly=e.target.checked;$("#dt").classList.toggle("only",S.diffOnly)}
+ if(e.target.id==="file"&&e.target.files.length){S.chips={a16:1,ip67:1};S.note="Foto „"+esc(e.target.files[0].name)+"“ ausgewertet (Demo): 400 V · 16 A · IP67 erkannt – Filter angewendet.";S.photoOpen=false;render(true)}
+});
+document.addEventListener("keydown",function(e){if(S.view==="praesentation"){if(e.key==="ArrowRight"||e.key==="PageDown"||e.key===" "){e.preventDefault();psGo("next")}else if(e.key==="ArrowLeft"||e.key==="PageUp"){psGo("prev")}}if(e.key==="Escape"&&(S.cartOpen||S.ki.open)){S.cartOpen=false;S.ki.open=false;drawer();chat()}});
+$("#scrim").addEventListener("click",function(){S.cartOpen=false;S.ki.open=false;drawer();chat()});
+window.addEventListener("hashchange",function(){var v=location.hash.slice(1);if(/^(google|produkt|suche|praesentation)$/.test(v)&&v!==S.view)go(v)});
+
+var h0=location.hash.slice(1);
+S.view=/^(google|produkt|suche|praesentation)$/.test(h0)?h0:"google";
+if(S.view==="suche"){S.q="Mennekes 1403"}
+render(false);
+})();
+</script>
+</body>
+</html>
